@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth.js';
+import AuthShell from '../components/AuthShell.jsx';
 import FormField from '../components/FormField.jsx';
 import { fieldErrorsFrom } from '../components/formErrors.js';
-import '../account.css';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -37,24 +37,28 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="acc-page">
-      <div className="acc-card">
-        <h1 className="acc-title">Log in</h1>
-        {formError && <div className="acc-alert acc-alert-error">{formError}</div>}
-        <form onSubmit={onSubmit} noValidate>
-          <FormField label="Email" name="email" type="email" value={form.email}
-            onChange={onChange} error={errors.email} autoComplete="email" required />
-          <FormField label="Password" name="password" type="password" value={form.password}
-            onChange={onChange} error={errors.password} autoComplete="current-password" required />
-          <button className="acc-btn" type="submit" disabled={submitting}>
-            {submitting ? 'Logging in...' : 'Log in'}
-          </button>
-        </form>
-        <div className="acc-links">
+    <AuthShell
+      eyebrow="Atelier account"
+      title="Welcome"
+      accent="back."
+      subtitle="Log in to see your orders, addresses and saved details."
+      footer={
+        <>
           <Link to="/forgot-password">Forgot password?</Link>
           <Link to="/register">Create an account</Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {formError && <div className="acc-alert acc-alert-error">{formError}</div>}
+      <form onSubmit={onSubmit} noValidate>
+        <FormField label="Email" name="email" type="email" value={form.email}
+          onChange={onChange} error={errors.email} autoComplete="email" required />
+        <FormField label="Password" name="password" type="password" value={form.password}
+          onChange={onChange} error={errors.password} autoComplete="current-password" required />
+        <button className="acc-btn" type="submit" disabled={submitting}>
+          {submitting ? 'Logging in...' : 'Log in'}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

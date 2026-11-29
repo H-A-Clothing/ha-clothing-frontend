@@ -1,6 +1,6 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
-import { clearToken, getToken, setToken, setUnauthorizedHandler } from '../api/client.js';
-import * as customersApi from '../api/customers.js';
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { clearToken, getToken, setToken, setUnauthorizedHandler } from "../api/accountHttp";
+import * as customersApi from "../api/customers";
 
 export const AuthContext = createContext(null);
 

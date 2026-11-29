@@ -1,20 +1,23 @@
-export function formatMoney(value, currency = 'USD') {
-  const amount = Number(value);
-  if (Number.isNaN(amount)) return '';
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
+// Shared display formatters.
+import { CURRENCY } from "./constants";
+
+const priceFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: CURRENCY,
+});
+
+export function formatPrice(amount) {
+  return priceFormatter.format(Number(amount) || 0);
 }
 
 export function formatDate(value) {
-  if (!value) return '';
-  return new Date(value).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
 }
 
-export function formatStatus(status) {
-  if (!status) return '';
-  const text = String(status).replace(/_/g, ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
+export function pluralize(count, singular, plural = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : plural}`;
 }

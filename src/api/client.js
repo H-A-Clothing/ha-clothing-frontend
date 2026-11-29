@@ -1,89 +1,56 @@
-import { API_BASE_URL, API_VERSION_PATH, TOKEN_STORAGE_KEY } from '../utils/constants.js';
+// Shared API client. Every module file in src/api/ calls the backend through this.
+import { API_BASE_URL } from "../utils/constants";
 
 export class ApiError extends Error {
   constructor(status, message, details) {
     super(message);
-    this.name = 'ApiError';
     this.status = status;
     this.details = details;
   }
 }
 
-export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+function buildUrl(path, params) {
+  const url = new URL(`${API_BASE_URL}${path}`);
+  Object.entries(params ?? {}).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === "") return;
+    if (Array.isArray(value)) {
+      if (value.length) url.searchParams.set(key, value.join(","));
+    } else {
+      url.searchParams.set(key, value);
+    }
+  });
+  return url;
 }
 
-export function setToken(token) {
-  try {
-    localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-export function clearToken() {
-  try {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-  } catch {
-    /* storage unavailable */
-  }
-}
-
-// AuthContext registers this so an expired token logs the user out everywhere.
-let unauthorizedHandler = null;
-export function setUnauthorizedHandler(handler) {
-  unauthorizedHandler = handler;
-}
-
-async function request(method, path, { body, params, auth = true } = {}) {
-  let url = `${API_BASE_URL}${API_VERSION_PATH}${path}`;
-  if (params) {
-    const qs = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''),
-    ).toString();
-    if (qs) url += `?${qs}`;
-  }
-
-  const headers = {};
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const token = auth ? getToken() : null;
+async function request(method, path, { params, body } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  const token = localStorage.getItem("token");
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  let res;
-  try {
-    res = await fetch(url, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new ApiError(0, 'Cannot reach the server. Please try again.');
-  }
+  const response = await fetch(buildUrl(path, params), {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
 
-  if (res.status === 204) return null;
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
 
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    /* empty or non-JSON body */
-  }
-
-  if (!res.ok) {
-    if (res.status === 401 && token && unauthorizedHandler) unauthorizedHandler();
-    const e = data?.error;
-    throw new ApiError(res.status, e?.message || 'Something went wrong', e?.details);
+  if (!response.ok) {
+    // Shared error shape: { message, details? }
+    throw new ApiError(response.status, data?.message ?? "Request failed", data?.details);
   }
   return data;
 }
 
-export const api = {
-  get: (path, options) => request('GET', path, options),
-  post: (path, body, options) => request('POST', path, { ...options, body }),
-  patch: (path, body, options) => request('PATCH', path, { ...options, body }),
-  delete: (path, options) => request('DELETE', path, options),
+export const apiClient = {
+  get: (path, params) => request("GET", path, { params }),
+  post: (path, body) => request("POST", path, { body }),
+  put: (path, body) => request("PUT", path, { body }),
+  patch: (path, body) => request("PATCH", path, { body }),
+  delete: (path) => request("DELETE", path),
 };
+
+// Simulates network latency for mock responses.
+export function mockResponse(data, delay = 250) {
+  return new Promise((resolve) => setTimeout(() => resolve(structuredClone(data)), delay));
+}
