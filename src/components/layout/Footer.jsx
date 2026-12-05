@@ -38,8 +38,7 @@ export default function Footer({ compact = false }) {
         <div className="container site-footer__grid">
           <div>
             <div className="logo logo--left">
-              <span className="logo__mark">H&amp;A</span>
-              <span className="logo__sub">Clothing</span>
+              <img className="logo__img logo__img--footer" src="/brand/ha-logo.png" alt="H&A Clothing" />
             </div>
             <p className="muted site-footer__about">
               Contemporary silhouettes in limited capsules, tailored with care and made to last.
