@@ -10,6 +10,8 @@ import { Navigate } from "react-router-dom";
 import ProductAdminLayout from "../components/layout/ProductAdminLayout";
 import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
 import ColorsPage from "../features/product-admin/pages/ColorsPage";
+import ProductsPage from "../features/product-admin/pages/ProductsPage";
+import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 
 export const adminRoutes = [
   {
@@ -34,8 +36,10 @@ export const adminRoutes = [
   {
     path: "/admin/products",
     element: <ProductAdminLayout />,
-    children: [
-      { index: true, element: <Navigate to="categories" replace /> },
+        children: [
+      { index: true, element: <ProductsPage /> },
+      { path: "new", element: <ProductFormPage /> },
+      { path: ":id/edit", element: <ProductFormPage /> },
       { path: "categories", element: <CategoriesPage /> },
       { path: "colors", element: <ColorsPage /> },
     ],
