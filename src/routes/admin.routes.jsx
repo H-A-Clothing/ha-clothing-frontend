@@ -5,6 +5,11 @@ import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
 import ExpenseCategoriesPage from "../features/finance/pages/ExpenseCategoriesPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
 import FinanceSection from "../features/finance/components/FinanceSection";
+// M4 – product administration and promotions
+import { Navigate } from "react-router-dom";
+import ProductAdminLayout from "../components/layout/ProductAdminLayout";
+import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
+import ColorsPage from "../features/product-admin/pages/ColorsPage";
 
 export const adminRoutes = [
   {
@@ -21,6 +26,18 @@ export const adminRoutes = [
       { path: "reports", element: <FinanceSection title="Reports" /> },
       { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
       { path: "settings", element: <FinanceSection title="Settings" /> },
+    ],
+
+  },
+
+    // M4 – product administration and promotions
+  {
+    path: "/admin/products",
+    element: <ProductAdminLayout />,
+    children: [
+      { index: true, element: <Navigate to="categories" replace /> },
+      { path: "categories", element: <CategoriesPage /> },
+      { path: "colors", element: <ColorsPage /> },
     ],
   },
 ];
