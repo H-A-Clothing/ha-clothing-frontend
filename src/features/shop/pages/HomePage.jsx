@@ -11,9 +11,10 @@ import "../shop.css";
 
 const EDIT_TABS = [
   { label: "All Products", category: undefined },
+  { label: "T-shirts", category: "tshirts" },
   { label: "Tops", category: "tops" },
+  { label: "Blouses", category: "blouses" },
   { label: "Dresses", category: "dresses" },
-  { label: "Bottoms", category: "skirts-trousers" },
 ];
 
 const VALUES = [
