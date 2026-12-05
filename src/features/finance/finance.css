@@ -695,6 +695,16 @@
 .lot-table th:last-child, .lot-table td:last-child { width: 14%; padding-right: 14px; text-align: center; }
 .lot-table td:first-child code { display: block; margin-bottom: 3px; color: #7056a2; font-size: 10px; }
 .lot-table td:first-child span { color: #30273a; }
+.product-profit-table th:first-child, .product-profit-table td:first-child { width: 22%; }
+.product-profit-table th:nth-child(2), .product-profit-table td:nth-child(2) { width: 12%; }
+.product-profit-table th:nth-child(3), .product-profit-table td:nth-child(3) { width: 9%; text-align: right; }
+.product-profit-table th:nth-child(4), .product-profit-table td:nth-child(4), .product-profit-table th:nth-child(5), .product-profit-table td:nth-child(5), .product-profit-table th:nth-child(6), .product-profit-table td:nth-child(6) { width: 12%; text-align: right; }
+.product-profit-table th:nth-child(7), .product-profit-table td:nth-child(7) { width: 9%; text-align: right; }
+.product-profit-table th:last-child, .product-profit-table td:last-child { width: 12%; text-align: center; }
+.report-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #f0ebf5; color: #82798d; font-size: 11px; }
+.report-pagination > div { display: flex; gap: 8px; }
+.report-pagination button { min-height: 32px; padding: 0 12px; border: 1px solid #e6e1f4; border-radius: 8px; background: #fff; color: #4f465b; font-size: 11px; cursor: pointer; }
+.report-pagination button:disabled { opacity: .5; cursor: not-allowed; }
 .lot-table td:nth-child(2) small { display: block; margin-top: 3px; color: #82798d; }
 .lot-table tr.is-loss { background: #fffafa; }
 .lot-table .lot-sellthrough { color: #1e7e5a; font-weight: 700; }

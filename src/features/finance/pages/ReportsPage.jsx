@@ -1,6 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
+import {
+  getProfitLossReport,
+  getProductProfitabilityReport,
+  getSalesReport,
+} from "../../../api/finance";
 
 const REPORT_TABS = [
   { id: "profit-loss", label: "Monthly Profit & Loss" },
@@ -8,59 +13,181 @@ const REPORT_TABS = [
   { id: "profitability", label: "Product Profitability" },
 ];
 
-const pnlRows = [
-  { label: "Sales (Gross)", current: 196450, previous: 174900, change: "+12.3%", link: "View Orders", kind: "normal" },
-  { label: "Discounts & Allowances", current: -12250, previous: -11020, change: "+11.2%", link: "View Orders", kind: "child" },
-  { label: "Net Revenue", current: 184200, previous: 163880, change: "+12.4%", link: "View Orders", kind: "total" },
-  { label: "Cost of Products (COGS)", current: -64840, previous: -59270, change: "+9.4%", link: "View Costs", kind: "child" },
-  { label: "Gross Profit", current: 119360, previous: 104610, change: "+14.1%", link: "View Profitability", kind: "total" },
-  { label: "Operating Expenses", current: null, previous: null, change: "", link: "", kind: "group" },
-  { label: "Marketing & Boosts", current: -16400, previous: -15200, change: "+7.9%", link: "View Expenses", kind: "child" },
-  { label: "Delivery & Courier", current: -7850, previous: -7310, change: "+7.4%", link: "View Expenses", kind: "child" },
-  { label: "Packaging & Ribbons", current: -4120, previous: -3980, change: "+3.5%", link: "View Expenses", kind: "child" },
-  { label: "Fuel & Fleet", current: -1950, previous: -2140, change: "-8.9%", link: "View Expenses", kind: "child" },
-  { label: "Store Costs (Paris Flagship)", current: -12800, previous: -12800, change: "0.0%", link: "View Expenses", kind: "child" },
-  { label: "Other Operating", current: -3700, previous: -3500, change: "+5.7%", link: "View Expenses", kind: "child" },
-  { label: "Payment Processing Fees", current: -5525, previous: -5110, change: "+8.1%", link: "View Orders", kind: "child" },
-  { label: "Net Profit (What's Left)", current: 67015, previous: 54570, change: "+22.8%", link: "Export Statement", kind: "final" },
-];
+const LKR_FORMATTER = new Intl.NumberFormat("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const NUMBER_FORMATTER = new Intl.NumberFormat("en-LK");
 
-const salesRows = [
-  { date: "May 31, 2025", orders: 54, gross: 7840, discounts: -420, revenue: 7420, aov: 145.19 },
-  { date: "May 30, 2025", orders: 49, gross: 6910, discounts: -380, revenue: 6530, aov: 141.02 },
-  { date: "May 29, 2025", orders: 61, gross: 8620, discounts: -510, revenue: 8110, aov: 141.31 },
-  { date: "May 28, 2025", orders: 43, gross: 5890, discounts: -295, revenue: 5595, aov: 136.98 },
-  { date: "May 27, 2025", orders: 47, gross: 6450, discounts: -340, revenue: 6110, aov: 137.23 },
-];
+function money(value, { parentheses = false } = {}) {
+  if (value === null || value === undefined || value === "") return "—";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "—";
+  const formatted = `LKR ${LKR_FORMATTER.format(Math.abs(amount))}`;
+  return amount < 0 ? (parentheses ? `(${formatted})` : `-${formatted}`) : formatted;
+}
 
-const categoryMix = [
-  { label: "Dresses & Gowns", value: 82509, share: 42 },
-  { label: "Tops & Blouses", value: 41254, share: 21 },
-  { label: "Tailoring & Trousers", value: 35361, share: 18 },
-  { label: "Knitwear", value: 21610, share: 11 },
-  { label: "Accessories", value: 15716, share: 8 },
-];
+function percentage(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  return `${Number(value) > 0 ? "+" : ""}${Number(value).toFixed(1)}%`;
+}
 
-const tenderMix = [
-  { label: "Credit Card", value: 113941, share: 58 },
-  { label: "Apple Pay / Express", value: 43219, share: 22 },
-  { label: "Bank Transfer", value: 25538, share: 13 },
-  { label: "Installments", value: 13752, share: 7 },
-];
+function localDateParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(date);
+  return Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+}
 
-const lots = [
-  { id: "LOT-2025-04", name: "Contrast Binding Fitted Top", category: "Tops", date: "Apr 12, 2025", supplier: "Atelier Lyon", bought: 500, sold: 412, unitCost: 21.5, revenue: 28016, profit: 19158, status: "Active" },
-  { id: "LOT-2025-05", name: "Tiered Silk Chiffon Maxi", category: "Dresses", date: "Apr 18, 2025", supplier: "Maison Soie Paris", bought: 220, sold: 198, unitCost: 42, revenue: 26730, profit: 18414, status: "Low Stock" },
-  { id: "LOT-2025-03", name: "Pleated Crepe Cigarette Trouser", category: "Tailoring", date: "Mar 28, 2025", supplier: "Tailleur Milan", bought: 245, sold: 245, unitCost: 36.8, revenue: 26950, profit: 17934, status: "Sold Out" },
-  { id: "LOT-2025-07", name: "Organza Atelier Trench Coat", category: "Tailoring", date: "May 02, 2025", supplier: "Atelier Lyon", bought: 120, sold: 84, unitCost: 82, revenue: 20580, profit: 13692, status: "Active" },
-  { id: "LOT-2025-06", name: "Silk Ribbon Scrunchie Set", category: "Accessories", date: "Apr 25, 2025", supplier: "Maison Soie Paris", bought: 200, sold: 160, unitCost: 30, revenue: 4480, profit: -320, status: "Loss-Maker" },
-  { id: "LOT-2025-08", name: "Bespoke Monogrammed Garment Bag", category: "Accessories", date: "May 06, 2025", supplier: "Broderie Paris", bought: 60, sold: 42, unitCost: 40, revenue: 1260, profit: -420, status: "Loss-Maker" },
-];
+function isoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
 
-const money = (value, { parentheses = false } = {}) => {
-  const formatted = `$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  return value < 0 ? (parentheses ? `(${formatted})` : `-${formatted}`) : formatted;
-};
+function getPeriodParams(period) {
+  const today = localDateParts();
+  const currentDate = new Date(Date.UTC(Number(today.year), Number(today.month) - 1, Number(today.day)));
+  if (period === "Monthly") return { month: `${today.year}-${today.month}` };
+
+  let start;
+  if (period === "Weekly") {
+    start = new Date(currentDate);
+    start.setUTCDate(start.getUTCDate() - 6);
+  } else {
+    const quarterStartMonth = Math.floor((Number(today.month) - 1) / 3) * 3;
+    start = new Date(Date.UTC(Number(today.year), quarterStartMonth, 1));
+  }
+  return { from: isoDate(start), to: isoDate(currentDate) };
+}
+
+function getPeriodLabel(period) {
+  const today = localDateParts();
+  if (period === "Monthly") return `${today.year}-${today.month}`;
+  if (period === "Weekly") return "Last 7 days";
+  return `Q${Math.floor((Number(today.month) - 1) / 3) + 1} ${today.year} to date`;
+}
+
+function changeTone(current, changePct) {
+  if (changePct === null || changePct === undefined) return "";
+  const isExpense = Number(current) < 0;
+  const isIncrease = Number(changePct) > 0;
+  return isExpense ? (isIncrease ? " is-cost" : " is-good") : (isIncrease ? " is-good" : " is-cost");
+}
+
+function MetricCard({ label, value, badge, detail, badgeTone = "positive", valueClass = "" }) {
+  return <article className="expense-kpi report-metric-card">
+    <div className="report-metric-heading"><span className="kpi-label">{label}</span>{badge && <span className={`report-metric-badge ${badgeTone}`}>{badge}</span>}</div>
+    <strong className={valueClass}>{value}</strong><small>{detail}</small>
+  </article>;
+}
+
+function ReportTabs({ active, onChange }) {
+  return <nav className="report-tabs" aria-label="Financial reports">{REPORT_TABS.map((tab) => <button type="button" key={tab.id} className={active === tab.id ? "is-active" : ""} aria-current={active === tab.id ? "page" : undefined} onClick={() => onChange(tab.id)}>{tab.label}</button>)}</nav>;
+}
+
+function ReportState({ loading, error, emptyMessage, hasRows, colSpan }) {
+  if (loading) return <tr><td colSpan={colSpan} className="report-empty">Loading report data…</td></tr>;
+  if (error) return <tr><td colSpan={colSpan} className="report-empty">Report data could not be loaded.</td></tr>;
+  if (!hasRows) return <tr><td colSpan={colSpan} className="report-empty">{emptyMessage}</td></tr>;
+  return null;
+}
+
+function ProfitLossReport({ data, loading, error, periodLabel }) {
+  const lines = data?.lines ?? [];
+  const expenseKeys = new Set(["marketing", "delivery", "packaging", "fuel_travel", "store_costs", "other"]);
+  const summary = data?.summary;
+  const rows = [];
+  for (const line of lines) {
+    if (expenseKeys.has(line.key) && !rows.some((row) => row.key === "expensesHeading")) {
+      rows.push({ key: "expensesHeading", label: "Operating Expenses", kind: "group" });
+    }
+    rows.push({ ...line, kind: line.key === "netProfit" ? "final" : ["netRevenue", "grossProfit"].includes(line.key) ? "total" : expenseKeys.has(line.key) || line.key === "discounts" || line.key === "cogs" || line.key === "paymentFees" ? "child" : "normal" });
+  }
+
+  return <>
+    <section className="expense-kpis report-kpis" aria-label="Profit and loss summary">
+      <MetricCard label="Net Revenue" value={money(summary?.netRevenue?.current)} badge={percentage(summary?.netRevenue?.changePct)} detail={`vs ${money(summary?.netRevenue?.previous)} prev. period`} />
+      <MetricCard label="Gross Profit" value={money(summary?.grossProfit?.current)} badge={percentage(summary?.grossProfit?.changePct)} detail={`${percentage(summary?.grossProfit?.marginPct)} margin · vs ${money(summary?.grossProfit?.previous)}`} />
+      <MetricCard label="Operating Expenses" value={money(summary?.operatingExpenses?.current)} badge={percentage(summary?.operatingExpenses?.changePct)} badgeTone="warning" detail={`vs ${money(summary?.operatingExpenses?.previous)} prev. period`} />
+      <MetricCard label={'Net Profit ("What\'s left")'} value={money(summary?.netProfit?.current)} badge={percentage(summary?.netProfit?.changePct)} detail={`${percentage(summary?.netProfit?.marginPct)} net · vs ${money(summary?.netProfit?.previous)}`} />
+    </section>
+    <section className="report-card report-statement-card">
+      <header className="report-card-heading"><div><span className="report-eyebrow">Statement of Operations</span><h2>Monthly Profit &amp; Loss Waterfall</h2></div><div className="report-period-meta"><span>{periodLabel}</span><small>Currency: {data?.currency ?? "LKR"}</small></div></header>
+      <div className="report-table-scroll"><table className="report-table pnl-table"><thead><tr><th>Line Item</th><th>Current Period</th><th>Previous Period</th><th>% Change</th><th>Drill-down</th></tr></thead><tbody>
+        {loading || error || rows.length === 0 ? <ReportState loading={loading} error={error} hasRows={false} colSpan={5} emptyMessage="No profit and loss lines for this period."/> : rows.map((row) => {
+          const drilldown = row.drilldown?.type;
+          const link = drilldown === "expenses" ? <Link to="/admin/finance/expenses">View Expenses →</Link>
+            : drilldown === "costs" ? <Link to="/admin/finance/product-costs">View Costs →</Link>
+              : drilldown === "profitability" ? <Link to="/admin/finance/reports">View Profitability →</Link>
+                : drilldown === "orders" ? <span>View Orders →</span> : null;
+          return <tr className={`pnl-${row.kind}`} key={row.key}>
+            <td>{row.kind === "child" ? <span className="pnl-indent">– </span> : row.kind === "total" || row.kind === "final" ? <span className="pnl-indent">= </span> : null}{row.label}</td>
+            <td className="report-number">{row.current === undefined ? "" : money(row.current, { parentheses: true })}</td>
+            <td className="report-number">{row.previous === undefined ? "" : money(row.previous, { parentheses: true })}</td>
+            <td className={`report-change${changeTone(row.current, row.changePct)}`}>{row.changePct === undefined ? "" : percentage(row.changePct)}</td>
+            <td>{link}</td>
+          </tr>;
+        })}
+      </tbody></table></div>
+    </section>
+  </>;
+}
+
+function MixCard({ eyebrow, title, items, loading, emptyMessage }) {
+  return <section className="report-card report-mix-card"><span className="report-eyebrow">{eyebrow}</span><h2>{title}</h2>
+    {loading ? <p className="report-empty">Loading…</p> : !items.length ? <p className="report-empty">{emptyMessage}</p> : <div className="report-mix-list">{items.map((item, index) => <div className="report-mix-item" key={item.label}><div><span>{item.label}</span><strong>{money(item.value)}<small> ({percentage(item.share).replace("+", "")})</small></strong></div><div className="report-mix-track"><i style={{ width: `${Math.max(0, Math.min(100, Number(item.share) || 0))}%`, opacity: 1 - index * .1 }}/></div></div>)}</div>}
+  </section>;
+}
+
+function SalesReport({ data, loading, error, periodLabel }) {
+  const summary = data?.summary;
+  const rows = data?.rows ?? [];
+  const categories = (data?.byCategory ?? []).map((row) => ({ label: row.category ?? "Uncategorized", value: row.amount, share: row.sharePct }));
+  const methods = (data?.byPaymentMethod ?? []).map((row) => ({ label: row.method ?? "Unknown", value: row.amount, share: row.sharePct }));
+  return <>
+    <section className="expense-kpis report-kpis" aria-label="Sales summary">
+      <MetricCard label="Gross Revenue" value={money(summary?.grossRevenue?.current)} badge={percentage(summary?.grossRevenue?.changePct)} detail={`vs ${money(summary?.grossRevenue?.previous)} prev. period`} />
+      <MetricCard label="Order Count" value={summary ? NUMBER_FORMATTER.format(summary.orderCount.current) : "—"} badge={percentage(summary?.orderCount?.changePct)} detail={`vs ${summary ? NUMBER_FORMATTER.format(summary.orderCount.previous) : "—"} prev. period`} />
+      <MetricCard label="Average Order Value" value={money(summary?.averageOrderValue?.current)} badge={percentage(summary?.averageOrderValue?.changePct)} detail={`vs ${money(summary?.averageOrderValue?.previous)} prev. period`} />
+      <MetricCard label="Top Channel" value={summary?.topChannel?.name ?? "Unavailable"} badge={summary?.topChannel?.sharePct == null ? null : `${percentage(summary.topChannel.sharePct)} Share`} badgeTone="subtle" valueClass="report-channel-value" detail={summary?.topChannel?.amount ? `${percentage(summary.topChannel.sharePct)} · ${money(summary.topChannel.amount)}` : "Channel data is not available"} />
+    </section>
+    <section className="report-card report-sales-card">
+      <header className="report-card-heading"><div><span className="report-eyebrow">Sales Ledger</span><h2>{data?.granularity === "month" ? "Monthly Sales Summary" : "Daily Sales Summary"}</h2></div><span className="report-period-meta">{periodLabel}</span></header>
+      <div className="report-table-scroll"><table className="report-table sales-table"><thead><tr><th>Date</th><th>Orders</th><th>Gross Sales</th><th>Discounts</th><th>Net Revenue</th><th>AOV</th></tr></thead><tbody>
+        {loading || error || !rows.length ? <ReportState loading={loading} error={error} hasRows={rows.length > 0} colSpan={6} emptyMessage="No sales recorded for this period."/> : rows.map((row) => <tr key={row.date}><td>{row.date}</td><td className="report-number">{NUMBER_FORMATTER.format(row.orders)}</td><td className="report-number">{money(row.grossSales)}</td><td className="report-number report-muted-number">{money(-Number(row.discounts), { parentheses: true })}</td><td className="report-number report-strong-number">{money(row.netRevenue)}</td><td className="report-number report-muted-number">{money(row.aov)}</td></tr>)}
+      </tbody></table></div>
+    </section>
+    <div className="report-mix-grid"><MixCard eyebrow="Merchandising" title="Breakdown by Category" items={categories} loading={loading} emptyMessage="No category sales for this period."/><MixCard eyebrow="Tender Mix" title="Breakdown by Payment Method" items={methods} loading={loading} emptyMessage="No payment breakdown for this period."/></div>
+  </>;
+}
+
+function lotStatusClass(status) {
+  if (status === "loss_maker") return "loss";
+  if (status === "low_stock") return "low";
+  if (status === "sold_out") return "sold";
+  return "active";
+}
+
+function ProductProfitabilityReport({ data, loading, error, periodLabel, view, onViewChange, search, onSearchChange, page, onPageChange }) {
+  const summary = data?.summary;
+  const rows = data?.rows ?? [];
+  const isLotView = view === "lot";
+  return <>
+    <section className="expense-kpis report-kpis" aria-label="Product profitability summary">
+      <MetricCard label="Total Product Revenue" value={money(summary?.totalRevenue?.current)} badge={percentage(summary?.totalRevenue?.changePct)} detail={`vs ${money(summary?.totalRevenue?.previous)} prev. period`} />
+      <MetricCard label="Total COGS" value={money(summary?.totalCogs)} badge={percentage(summary?.cogsPct)} badgeTone="subtle" detail={`${percentage(summary?.cogsPct)} of revenue`} />
+      <MetricCard label="Gross Product Profit" value={money(summary?.grossProfit)} badge={percentage(summary?.averageMarginPct)} detail={`${percentage(summary?.averageMarginPct)} average margin`} />
+      <MetricCard label="Loss-Makers Flagged" value={summary ? `${NUMBER_FORMATTER.format(summary.lossMakerCount)} products` : "—"} badge={summary?.lossMakerCount ? "Needs Review" : null} badgeTone="negative" detail={summary?.lossMakerCount ? "Negative margin detected" : "No loss-makers reported"} />
+    </section>
+    <div className="report-lot-controls"><div>
+      <select aria-label="Choose profitability view" value={view} onChange={(event) => onViewChange(event.target.value)}><option value="product">Products</option><option value="lot">Production lots</option></select>
+      <label className="ledger-search"><Icon name="search" size={16}/><input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Search product, SKU, or lot…" aria-label="Search product, SKU, or lot"/></label>
+    </div></div>
+    <section className="report-card report-lot-card"><header className="report-card-heading"><div><span className="report-eyebrow">{isLotView ? "Lot Tracking" : "Product Analysis"}</span><h2>{isLotView ? "Production Lot Inventory & Sell-Through" : "Product & Variant Profitability"}</h2></div><small>{data ? `${data.meta.total} ${isLotView ? "lots" : "products"} · ${periodLabel}` : periodLabel}</small></header>
+      {isLotView && data?.gaps?.some((gap) => gap.includes("purchase-order tables")) && <div className="report-data-note"><Icon name="info" size={14}/> Lot records aren’t available because purchase-order tables are not present in the current database schema.</div>}
+      <div className="report-table-scroll"><table className={`report-table ${isLotView ? "lot-table" : "lot-table product-profit-table"}`}><thead>{isLotView ? <tr><th>Lot &amp; Product</th><th>Received Date / Country</th><th>Pieces Bought</th><th>Pieces Sold</th><th>Remaining</th><th>Unit Cost</th><th>Lot Revenue</th><th>Lot Profit</th><th>Sell-Through</th><th>Status</th></tr> : <tr><th>Product / SKU</th><th>Category</th><th>Units Sold</th><th>Revenue</th><th>COGS</th><th>Gross Profit</th><th>Margin</th><th>Review</th></tr>}</thead><tbody>
+        {loading || error || !rows.length ? <ReportState loading={loading} error={error} hasRows={rows.length > 0} colSpan={isLotView ? 10 : 8} emptyMessage={isLotView ? "No production lots are available for this period." : "No product sales are available for this period."}/> : isLotView ? rows.map((row) => <tr className={row.status === "loss_maker" ? "is-loss" : ""} key={row.lotId ?? row.lotLabel}><td><code>{row.lotLabel ?? "—"}</code><span>{row.product ?? "—"}</span></td><td>{row.receivedDate ?? "—"}<small>{row.sourceCountry ?? "—"}</small></td><td className="report-number">{NUMBER_FORMATTER.format(row.piecesBought ?? 0)}</td><td className="report-number">{NUMBER_FORMATTER.format(row.piecesSold ?? 0)}</td><td className="report-number">{NUMBER_FORMATTER.format(row.remaining ?? 0)}</td><td className="report-number">{money(row.unitCost)}</td><td className="report-number">{money(row.lotRevenue)}</td><td className="report-number">{money(row.lotProfit)}</td><td className="report-number">{percentage(row.sellThroughPct)}</td><td><span className={`lot-status ${lotStatusClass(row.status)}`}>{String(row.status ?? "active").replaceAll("_", " ")}</span></td></tr>) : rows.map((row) => <tr className={row.flags?.includes("loss") ? "is-loss" : ""} key={`${row.product_id}-${row.variant_id}`}><td><span>{row.product_name}</span><small>{row.sku ?? "—"}</small></td><td>{row.category ?? "—"}</td><td className="report-number">{NUMBER_FORMATTER.format(row.units)}</td><td className="report-number">{money(row.revenue)}</td><td className="report-number">{money(row.cogs)}</td><td className="report-number">{money(row.profit)}</td><td className="report-number">{percentage(row.marginPct)}</td><td>{row.flags?.length ? row.flags.map((flag) => <span className={`lot-status ${flag === "loss" ? "loss" : "low"}`} key={flag}>{flag.replaceAll("_", " ")}</span>) : <span className="lot-status active">On target</span>}</td></tr>)}
+      </tbody></table></div>
+      {!isLotView && data?.meta?.total > data?.meta?.limit && <div className="report-pagination"><span>Showing page {page} of {Math.ceil(data.meta.total / data.meta.limit)}</span><div><button type="button" disabled={page <= 1 || loading} onClick={() => onPageChange(page - 1)}>Previous</button><button type="button" disabled={page * data.meta.limit >= data.meta.total || loading} onClick={() => onPageChange(page + 1)}>Next</button></div></div>}
+    </section>
+  </>;
+}
 
 function downloadCsv(filename, rows) {
   const csv = rows.map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")).join("\r\n");
@@ -72,111 +199,75 @@ function downloadCsv(filename, rows) {
   URL.revokeObjectURL(url);
 }
 
-function MetricCard({ label, value, badge, detail, badgeTone = "positive", valueClass = "" }) {
-  return <article className="expense-kpi report-metric-card"><div className="report-metric-heading"><span className="kpi-label">{label}</span>{badge && <span className={`report-metric-badge ${badgeTone}`}>{badge}</span>}</div><strong className={valueClass}>{value}</strong><small>{detail}</small></article>;
-}
-
-function ReportTabs({ active, onChange }) {
-  return <nav className="report-tabs" aria-label="Financial reports">{REPORT_TABS.map((tab) => <button type="button" key={tab.id} className={active === tab.id ? "is-active" : ""} aria-current={active === tab.id ? "page" : undefined} onClick={() => onChange(tab.id)}>{tab.label}</button>)}</nav>;
-}
-
-function ProfitLossReport() {
-  return <>
-    <section className="expense-kpis report-kpis" aria-label="Profit and loss summary">
-      <MetricCard label="Net Revenue" value="$184,200" badge="+12.4%" detail="vs $163,880 prev. month" />
-      <MetricCard label="Gross Profit" value="$119,360" badge="+14.1%" detail="64.8% margin · vs $104,610" />
-      <MetricCard label="Operating Expenses" value="$46,820" badge="+4.2%" badgeTone="warning" detail="vs $44,930 prev. month" />
-      <MetricCard label={'Net Profit ("What\'s left")'} value="$67,015" badge="+22.8%" detail="36.4% net · vs $54,570" />
-    </section>
-    <section className="report-card report-statement-card">
-      <header className="report-card-heading"><div><span className="report-eyebrow">Statement of Operations</span><h2>Monthly Profit &amp; Loss Waterfall</h2></div><div className="report-period-meta"><span>May 2025 (Q2)</span><small>Currency: USD</small></div></header>
-      <div className="report-table-scroll"><table className="report-table pnl-table"><thead><tr><th>Line Item</th><th>Current Month</th><th>Previous Month</th><th>% Change</th><th>Drill-down</th></tr></thead><tbody>{pnlRows.map((row) => <tr className={`pnl-${row.kind}`} key={row.label}>
-        <td>{row.kind === "child" ? <span className="pnl-indent">– </span> : row.kind === "total" || row.kind === "final" ? <span className="pnl-indent">= </span> : null}{row.label}</td>
-        <td className="report-number">{row.current === null ? "" : money(row.current, { parentheses: true })}</td>
-        <td className="report-number">{row.previous === null ? "" : money(row.previous, { parentheses: true })}</td>
-        <td className={`report-change${row.change.startsWith("-") ? " is-good" : row.change.startsWith("+") && row.kind === "child" ? " is-cost" : " is-good"}`}>{row.change}</td>
-        <td>{row.link && (row.link.includes("Expenses") ? <Link to="/admin/finance/expenses">{row.link} →</Link> : row.link.includes("Costs") ? <Link to="/admin/finance/product-costs">{row.link} →</Link> : row.link.includes("Profitability") ? <span>{row.link} →</span> : <span>{row.link} →</span>)}</td>
-      </tr>)}</tbody></table></div>
-    </section>
-  </>;
-}
-
-function MixCard({ eyebrow, title, items }) {
-  return <section className="report-card report-mix-card"><span className="report-eyebrow">{eyebrow}</span><h2>{title}</h2><div className="report-mix-list">{items.map((item, index) => <div className="report-mix-item" key={item.label}><div><span>{item.label}</span><strong>{money(item.value, { parentheses: false })}<small> ({item.share}%)</small></strong></div><div className="report-mix-track"><i style={{ width: `${item.share}%`, opacity: 1 - index * .1 }}/></div></div>)}</div></section>;
-}
-
-function SalesReport() {
-  return <>
-    <section className="expense-kpis report-kpis" aria-label="Sales summary">
-      <MetricCard label="Gross Revenue" value="$196,450" badge="+12.3%" detail="vs $174,900 prev. month" />
-      <MetricCard label="Order Count" value="1,428" badge="+8.4%" detail="vs 1,317 prev. month" />
-      <MetricCard label="Average Order Value" value="$137.57" badge="+3.6%" detail="vs $132.80 prev. month" />
-      <MetricCard label="Top Channel" value="Paris Flagship" badge="54% Share" badgeTone="subtle" valueClass="report-channel-value" detail="54% · $106,083" />
-    </section>
-    <section className="report-card report-sales-card">
-      <header className="report-card-heading"><div><span className="report-eyebrow">Sales Ledger</span><h2>Daily Sales Summary</h2></div><span className="report-link-label">View Orders →</span></header>
-      <div className="report-table-scroll"><table className="report-table sales-table"><thead><tr><th>Date</th><th>Orders</th><th>Gross Sales</th><th>Discounts</th><th>Net Revenue</th><th>AOV</th></tr></thead><tbody>{salesRows.map((row) => <tr key={row.date}><td>{row.date}</td><td className="report-number">{row.orders}</td><td className="report-number">{money(row.gross)}</td><td className="report-number report-muted-number">{money(row.discounts, { parentheses: true })}</td><td className="report-number report-strong-number">{money(row.revenue)}</td><td className="report-number report-muted-number">{money(row.aov)}</td></tr>)}</tbody></table></div>
-    </section>
-    <div className="report-mix-grid"><MixCard eyebrow="Merchandising" title="Breakdown by Category" items={categoryMix}/><MixCard eyebrow="Tender Mix" title="Breakdown by Payment Method" items={tenderMix}/></div>
-  </>;
-}
-
-function lotStatusClass(status) {
-  if (status === "Loss-Maker") return "loss";
-  if (status === "Low Stock") return "low";
-  if (status === "Sold Out") return "sold";
-  return "active";
-}
-
-function ProductProfitabilityReport() {
-  const [lotCategory, setLotCategory] = useState("All Categories");
-  const [search, setSearch] = useState("");
-  const visibleLots = useMemo(() => lots.filter((lot) => {
-    const term = search.trim().toLowerCase();
-    const matches = !term || `${lot.id} ${lot.name} ${lot.supplier}`.toLowerCase().includes(term);
-    return matches && (lotCategory === "All Categories" || lot.category === lotCategory);
-  }), [lotCategory, search]);
-
-  return <>
-    <section className="expense-kpis report-kpis" aria-label="Product profitability summary">
-      <MetricCard label="Total Product Revenue" value="$196,450" badge="+12.3%" detail="vs prev. month" />
-      <MetricCard label="Total COGS" value="$64,840" badge="33.0%" badgeTone="subtle" detail="33.0% of revenue" />
-      <MetricCard label="Gross Product Profit" value="$131,610" badge="67.0%" detail="67.0% avg margin" />
-      <MetricCard label="Loss-Makers Flagged" value="2 SKUs" badge="Needs Review" badgeTone="negative" detail="Negative margin detected" />
-    </section>
-    <div className="report-lot-controls"><div><select aria-label="Filter lots by category" value={lotCategory} onChange={(event) => setLotCategory(event.target.value)}><option>All Categories</option><option>Tops</option><option>Dresses</option><option>Tailoring</option><option>Accessories</option></select><label className="ledger-search"><Icon name="search" size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search product, SKU, or lot…" aria-label="Search product, SKU, or lot"/></label></div></div>
-    <section className="report-card report-lot-card"><header className="report-card-heading"><div><span className="report-eyebrow">Lot Tracking</span><h2>Production Lot Inventory &amp; Sell-Through</h2></div><small>6 production lots · Q2 Atelier Runs</small></header>
-      <div className="report-table-scroll"><table className="report-table lot-table"><thead><tr><th>Lot ID &amp; Garment</th><th>Production Date / Supplier</th><th>Pieces Bought</th><th>Pieces Sold</th><th>Remaining</th><th>Unit Cost</th><th>Lot Revenue</th><th>Lot Profit</th><th>Sell-Through %</th><th>Lot Status</th></tr></thead><tbody>{visibleLots.map((lot) => {
-        const remaining = lot.bought - lot.sold;
-        const sellThrough = (lot.sold / lot.bought) * 100;
-        return <tr className={lot.profit < 0 ? "is-loss" : ""} key={lot.id}><td><code>{lot.id}</code><span>{lot.name}</span></td><td>{lot.date}<small>{lot.supplier}</small></td><td className="report-number">{lot.bought}</td><td className="report-number">{lot.sold}</td><td className="report-number">{remaining}</td><td className="report-number">{money(lot.unitCost)}</td><td className="report-number">{money(lot.revenue)}</td><td className={`report-number ${lot.profit < 0 ? "lot-loss-value" : "report-strong-number"}`}>{money(lot.profit)}</td><td className="report-number lot-sellthrough">{sellThrough.toFixed(1)}%</td><td><span className={`lot-status ${lotStatusClass(lot.status)}`}>{lot.status}</span></td></tr>;
-      })}{!visibleLots.length && <tr><td colSpan="10" className="report-empty">No production lots match this search.</td></tr>}</tbody></table></div>
-    </section>
-  </>;
-}
-
 export default function ReportsPage() {
   const [activeTab, setActiveTab] = useState("profit-loss");
   const [period, setPeriod] = useState("Monthly");
-  const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
+  const [reportData, setReportData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [view, setView] = useState("product");
+  const [page, setPage] = useState(1);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+  const periodParams = useMemo(() => getPeriodParams(period), [period]);
+  const periodLabel = useMemo(() => getPeriodLabel(period), [period]);
 
-  const exportAll = () => {
-    const rows = [["Report", "Line Item", "Current Value", "Previous Value", "Change"]];
-    for (const row of pnlRows) rows.push(["Monthly Profit & Loss", row.label, row.current === null ? "" : row.current, row.previous === null ? "" : row.previous, row.change]);
-    for (const row of salesRows) rows.push(["Sales Report", row.date, row.gross, row.discounts, row.revenue]);
-    for (const lot of lots) rows.push(["Product Profitability", `${lot.id} · ${lot.name}`, lot.revenue, lot.unitCost, lot.profit]);
-    downloadCsv("ha-financial-reports.csv", rows);
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setError("");
+    setReportData(null);
+    const timer = setTimeout(() => {
+      let request;
+      if (activeTab === "profit-loss") request = getProfitLossReport(periodParams);
+      else if (activeTab === "sales") request = getSalesReport({ ...periodParams, granularity: period === "Drops" ? "month" : "day" });
+      else request = getProductProfitabilityReport({ ...periodParams, view, search, page, limit: 20 });
+      request.then((response) => { if (current) setReportData(response.data); })
+        .catch((requestError) => { if (current) setError(requestError.message || "Could not load finance report data"); })
+        .finally(() => { if (current) setLoading(false); });
+    }, activeTab === "profitability" && search ? 250 : 0);
+    return () => { current = false; clearTimeout(timer); };
+  }, [activeTab, period, periodParams, view, search, page]);
+
+  const exportAll = async () => {
+    setExporting(true);
+    setExportError("");
+    try {
+      const [pnlResponse, salesResponse, firstProductPage] = await Promise.all([
+        getProfitLossReport(periodParams),
+        getSalesReport({ ...periodParams, granularity: period === "Drops" ? "month" : "day" }),
+        getProductProfitabilityReport({ ...periodParams, view: "product", page: 1, limit: 100 }),
+      ]);
+      const products = [...firstProductPage.data.rows];
+      const productPages = Math.ceil(firstProductPage.data.meta.total / firstProductPage.data.meta.limit);
+      for (let productPage = 2; productPage <= productPages; productPage += 1) {
+        const response = await getProductProfitabilityReport({ ...periodParams, view: "product", page: productPage, limit: 100 });
+        products.push(...response.data.rows);
+      }
+      const rows = [["Report", "Item", "Current", "Previous", "Change", "Details"]];
+      for (const line of pnlResponse.data.lines) rows.push(["Profit & Loss", line.label, line.current, line.previous, line.changePct, line.drilldown?.type]);
+      for (const sale of salesResponse.data.rows) rows.push(["Sales", sale.date, sale.grossSales, sale.discounts, sale.netRevenue, `${sale.orders} orders; AOV ${sale.aov}`]);
+      for (const product of products) rows.push(["Product Profitability", `${product.product_name} (${product.sku ?? "no SKU"})`, product.revenue, product.cogs, product.profit, `${product.units} units; ${product.marginPct}% margin`]);
+      downloadCsv("ha-financial-reports.csv", rows);
+    } catch (requestError) {
+      setExportError(requestError.message || "Could not export finance reports");
+    } finally {
+      setExporting(false);
+    }
   };
 
+  const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
   return <main className="expense-content reference-expense-page reports-page">
     <div className="reference-heading reports-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Reports</div><h1>Financial Reports</h1><p>Core accounting statements, sales performance, product profitability, and campaign ROI.</p></div>
-      <div className="reports-heading-actions"><div className="period-control" aria-label="Report period">{["Weekly", "Monthly", "Drops"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => setPeriod(value)} key={value}>{value === "Monthly" ? `Monthly Q${currentQuarter}` : value}</button>)}</div><button type="button" className="report-export-button" onClick={exportAll}><Icon name="download" size={16}/> Export All (CSV)</button></div>
+      <div className="reports-heading-actions"><div className="period-control" aria-label="Report period">{["Weekly", "Monthly", "Drops"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => { setPeriod(value); setPage(1); }} key={value}>{value === "Monthly" ? `Monthly Q${currentQuarter}` : value}</button>)}</div><button type="button" className="report-export-button" onClick={exportAll} disabled={exporting}><Icon name="download" size={16}/> {exporting ? "Exporting…" : "Export All (CSV)"}</button></div>
     </div>
-    <ReportTabs active={activeTab} onChange={setActiveTab}/>
-    <div className="report-data-note"><Icon name="info" size={14}/> Reference figures shown from the supplied report designs. Live financial report data is not connected yet.</div>
-    {activeTab === "profit-loss" && <ProfitLossReport/>}
-    {activeTab === "sales" && <SalesReport/>}
-    {activeTab === "profitability" && <ProductProfitabilityReport/>}
+    <ReportTabs active={activeTab} onChange={(tab) => { setActiveTab(tab); setPage(1); }}/>
+    {error && <div className="report-data-note" role="alert"><Icon name="info" size={14}/> {error}</div>}
+    {exportError && <div className="report-data-note" role="alert"><Icon name="info" size={14}/> Export failed: {exportError}</div>}
+    {activeTab === "profit-loss" && <ProfitLossReport data={reportData} loading={loading} error={error} periodLabel={periodLabel}/>}
+    {activeTab === "sales" && <SalesReport data={reportData} loading={loading} error={error} periodLabel={periodLabel}/>}
+    {activeTab === "profitability" && <ProductProfitabilityReport data={reportData} loading={loading} error={error} periodLabel={periodLabel} view={view} onViewChange={(nextView) => { setView(nextView); setPage(1); }} search={search} onSearchChange={(value) => { setSearch(value); setPage(1); }} page={page} onPageChange={setPage}/>}
     <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
   </main>;
 }
