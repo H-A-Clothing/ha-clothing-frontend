@@ -102,7 +102,8 @@ export default function CatalogueBrowser({ baseQuery = {}, header, empty }) {
         </div>
       </div>
 
-      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+      {/* Only the products currently shown on this page. */}
+      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} products={data?.items ?? []} />
     </>
   );
 }

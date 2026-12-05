@@ -10,6 +10,7 @@ import CataloguePage from "../features/shop/pages/CataloguePage";
 import SearchPage from "../features/shop/pages/SearchPage";
 import ProductDetailPage from "../features/shop/pages/ProductDetailPage";
 import WishlistPage from "../features/shop/pages/WishlistPage";
+import SizeGuidePage from "../features/shop/pages/SizeGuidePage";
 
 // M1 – payment
 import PaymentPage from "../features/payment/pages/PaymentPage";
@@ -38,6 +39,7 @@ export const customerRoutes = [
       { path: "/search", element: <SearchPage /> },
       { path: "/product/:slug", element: <ProductDetailPage /> },
       { path: "/wishlist", element: <WishlistPage /> },
+      { path: "/size-guide", element: <SizeGuidePage /> },
 
       // M2 (cart), M3 (account) and M8 (store info, FAQ, policies) add routes here.
       ...accountRoutes,

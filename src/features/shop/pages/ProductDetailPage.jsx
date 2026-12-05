@@ -67,12 +67,14 @@ function ProductDetail({ product }) {
           <h1 className="pdp__name">{product.name}</h1>
           <Price price={product.price} salePrice={product.salePrice} className="pdp__price" />
 
-          <div className="pdp__option">
-            <span className="field-label">
-              Colour: <strong>{color}</strong>
-            </span>
-            <ColorDots colors={product.colors} selected={color} onSelect={setColor} size="lg" />
-          </div>
+          {product.colors.length > 0 && (
+            <div className="pdp__option">
+              <span className="field-label">
+                Colour: <strong>{color}</strong>
+              </span>
+              <ColorDots colors={product.colors} selected={color} onSelect={setColor} size="lg" />
+            </div>
+          )}
 
           <div className="pdp__option">
             <div className="pdp__option-head">
@@ -111,7 +113,12 @@ function ProductDetail({ product }) {
                 +
               </button>
             </div>
-            <button type="button" className="btn btn--primary pdp__add" disabled={!product.inStock} onClick={addToBag}>
+            <button
+              type="button"
+              className="btn btn--primary pdp__add"
+              disabled={!product.inStock || product.price == null}
+              onClick={addToBag}
+            >
               <Icon name="bag" size={16} /> {added ? "Added to bag" : "Add to bag"}
             </button>
             <WishlistButton productId={product.id} className="pdp__wish" />
@@ -144,7 +151,7 @@ function ProductDetail({ product }) {
         </section>
       )}
 
-      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} products={[product]} />
     </>
   );
 }
