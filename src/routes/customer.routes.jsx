@@ -21,6 +21,9 @@ import CartPage from "../features/checkout/pages/CartPage";
 
 import CheckoutPage from "../features/checkout/pages/CheckoutPage";
 
+// M3 – account
+import { accountRoutes } from "../features/account/account.routes";
+
 export const customerRoutes = [
   {
     element: <SiteLayout />,
@@ -37,6 +40,7 @@ export const customerRoutes = [
       { path: "/wishlist", element: <WishlistPage /> },
 
       // M2 (cart), M3 (account) and M8 (store info, FAQ, policies) add routes here.
+      ...accountRoutes,
 
       { path: "*", element: <NotFound /> },
 
