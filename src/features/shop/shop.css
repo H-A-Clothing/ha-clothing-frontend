@@ -956,17 +956,30 @@
   gap: 14px;
 }
 
+.manifesto .eyebrow {
+  color: var(--color-accent-strong);
+}
+
 .value-card {
   padding: 18px;
   display: grid;
+  align-content: start; /* keep icon and title at the top even when the text is shorter */
   gap: 8px;
   font-size: 14.5px;
+  background: var(--color-accent-soft);
+  border-color: #d9ccf1;
+  border-top: 3px solid var(--color-accent);
+}
+
+.value-card svg {
+  color: var(--color-accent-strong);
 }
 
 .value-card h4 {
   font-family: var(--font-sans);
   font-size: 15.5px;
   font-weight: 600;
+  color: var(--color-accent-strong);
 }
 
 /* ---------- Product detail ---------- */

@@ -23,8 +23,8 @@ export function AnnouncementBar() {
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="H&A Clothing home">
-      <span className="logo__mark">H&amp;A</span>
-      <span className="logo__sub">Clothing</span>
+      {/* Header shows the lettering only; the full logo with the hanger is in the footer. */}
+      <img className="logo__img" src="/brand/ha-wordmark.png" alt="H&A Clothing" />
     </Link>
   );
 }

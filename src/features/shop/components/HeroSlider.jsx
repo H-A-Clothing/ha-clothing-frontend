@@ -15,10 +15,10 @@ const SLIDES = [
     cta: { label: "Shop now", to: "/shop" },
   },
   {
-    image: "/hero/gingham-tops.jpg",
-    position: "center 20%",
+    image: "/hero/meadow-bloom-vest-navy.jpg",
+    position: "center 15%",
     eyebrow: "Just landed",
-    title: "Gingham Tops in Five Shades",
+    title: "The Meadow Bloom Vest",
     cta: { label: "Shop new arrivals", to: "/new-arrivals" },
   },
   {
