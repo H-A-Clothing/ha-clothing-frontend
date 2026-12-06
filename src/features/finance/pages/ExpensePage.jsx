@@ -81,7 +81,7 @@ export default function ExpensePage() {
     <div className="reference-heading">
       <div className="reference-title-block">
         <div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Expense ledger <b>·</b> LKR</div>
-        <h1>Expense <em>Management</em></h1>
+        <h1>Expense Management</h1>
         <p>Track product purchases, marketing, and day-to-day operating expenses in one place.</p>
       </div>
       <div className="reference-heading-actions">
