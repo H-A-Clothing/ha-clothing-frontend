@@ -334,7 +334,7 @@
 @media (max-width: 600px) { .expense-sidebar { width: 55px; min-width: 55px; padding-bottom: 12px; }.expense-brand { justify-content: center; padding: 0; }.expense-brand > div:last-child, .atelier-switcher, .expense-nav-label, .expense-nav-item span, .expense-profile { display: none; }.expense-nav { gap: 8px; padding: 12px 6px; }.expense-nav-item { justify-content: center; padding: 0; }.expense-nav-item.is-active svg { margin-left: 0; } }
 
 /* Expense management page: responsive editorial layout using the shared palette and type tokens. */
-.finance-app { --finance-sidebar-width: clamp(248px, 20vw, 320px); --finance-lilac: var(--color-accent-strong); }
+.finance-app { --finance-sidebar-width: clamp(198px, 16vw, 256px); --finance-lilac: var(--color-accent-strong); }
 .expense-sidebar { width: var(--finance-sidebar-width); }
 .expense-workspace { width: calc(100% - var(--finance-sidebar-width)); margin-left: var(--finance-sidebar-width); }
 .expense-workspace .expense-topbar { height: 76px; min-height: 76px; padding: 0 clamp(24px, 3vw, 42px); background: #fff; }
@@ -376,7 +376,7 @@
 .reference-table .expense-status.is-voided { border-color: #e6d9f2; background: #f4edfa; color: #8563aa; }
 .ledger-voided-note { color: #80778b; }
 @media (max-width: 920px) {
-  .finance-app { --finance-sidebar-width: 190px; }
+  .finance-app { --finance-sidebar-width: 152px; }
   .expense-workspace .expense-topbar { padding-right: 18px; padding-left: 18px; }
   .expense-content.reference-expense-page { padding-right: 22px; padding-left: 22px; }
   .reference-heading { align-items: flex-start; }
@@ -480,4 +480,51 @@
   .expense-detail-heading { align-items: flex-start; flex-direction: column; }
   .category-add-form { align-items: stretch; flex-direction: column; }
   .category-add-form .expense-field { width: 100%; }
+}
+
+/* Product Costs reuses the Expense Management controls, table, and type scale. */
+.product-costs-page .reference-heading { align-items: flex-end; }
+.product-costs-page .reference-heading-actions { align-items: center; }
+.product-costs-page .expense-kpi > strong { font-size: clamp(1.35rem, 2vw, 1.9rem); }
+.product-cost-ledger { margin-bottom: 18px; }
+.product-cost-filters { min-width: 0; }
+.product-cost-filters .ledger-categories { max-width: 100%; overflow-x: auto; }
+.product-cost-filters .ledger-categories button { flex: 0 0 auto; }
+.product-cost-table { min-width: 880px; }
+.product-cost-table th:nth-child(1) { width: 21%; }
+.product-cost-table th:nth-child(2) { width: 15%; }
+.product-cost-table th:nth-child(3) { width: 10%; text-align: right; }
+.product-cost-table th:nth-child(4), .product-cost-table th:nth-child(5), .product-cost-table th:nth-child(6) { width: 15%; text-align: right; }
+.product-cost-table th:nth-child(7) { width: 9%; text-align: right; }
+.product-cost-table td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.product-cost-table tbody tr.is-selected { background: #faf6fd; }
+.product-cost-select { display: block; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.product-cost-select .vendor-name { font-family: var(--font-sans); }
+.product-cost-select .expense-reference { margin-top: 2px; }
+.product-cost-table .cost-number { color: #514a5b; }
+.product-cost-table .expense-amount { font-size: 13px !important; }
+.product-cost-table .cost-margin { color: #1e7e5a; font-weight: 600; }
+.product-cost-tools .ledger-search { width: min(360px, 100%); }
+.product-cost-detail { margin-top: 18px; }
+.product-cost-detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 17px 0 9px; }
+.product-cost-detail-grid > div { min-width: 0; }
+.product-cost-detail-grid span { display: block; margin-bottom: 5px; color: var(--color-text-muted); font-size: 10px; text-transform: uppercase; }
+.product-cost-detail-grid strong { color: var(--color-ink); font-family: var(--font-serif); font-size: 17px; font-weight: 500; }
+.product-cost-detail-grid .cost-margin { color: #1e7e5a; }
+.product-cost-data-note { padding-top: 12px; border-top: 1px solid #f0ebf4; color: var(--color-text-muted); font-size: 11px; }
+.product-costs-page .expense-kpi > strong { overflow: hidden; text-overflow: ellipsis; }
+.product-costs-page .reference-table .expense-reference { text-transform: none; }
+.product-costs-page .journal-footer .page-selected { min-width: 44px; padding: 4px 7px; border-radius: 5px; text-align: center; }
+@media (max-width: 760px) {
+  .product-costs-page .reference-heading { align-items: flex-start; }
+  .product-costs-page .reference-heading-actions { width: 100%; flex-wrap: wrap; }
+  .product-cost-filters { width: 100%; }
+  .product-cost-filters .ledger-categories { width: 100%; }
+  .product-cost-tools { align-items: stretch; flex-direction: column; }
+  .product-cost-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .product-costs-page .reference-heading-actions .period-control { width: 100%; justify-content: space-between; }
+  .product-costs-page .reference-heading-actions .export-button { width: 100%; }
+  .product-cost-table { min-width: 850px; }
 }
