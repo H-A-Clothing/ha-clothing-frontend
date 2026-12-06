@@ -591,46 +591,31 @@
   .cost-trend-labels { font-size: 8px; }
 }
 
-/* Finance reports: three statement views in the shared ledger visual language. */
-.reports-page .reports-heading { align-items: flex-end; gap: 24px; margin-bottom: 28px; }
-.reports-heading .reference-title-block { max-width: 760px; }
-.reports-heading .reference-title-block h1 { font-size: clamp(2.6rem, 4vw, 4rem); letter-spacing: -.045em; line-height: 1.03; }
-.reports-heading .reference-title-block p { max-width: 720px; margin-top: 13px; font-size: 15px; }
-.reports-heading-actions { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 2px; }
-.reports-heading-actions .period-control { display: flex; align-items: center; gap: 2px; padding: 4px; border: 0; border-radius: 8px; background: #eee5f8; }
-.reports-heading-actions .period-control button { min-height: 42px; padding: 0 15px; border: 0; border-radius: 5px; background: transparent; color: #51475f; font-size: 11px; cursor: pointer; }
-.reports-heading-actions .period-control button.is-selected { background: #21172b; color: #fff; font-weight: 700; }
-.reports-page .report-export-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: 7px; background: #21172b; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
-.reports-page .report-export-button, .reports-page .report-export-button svg { color: #fff; }
-.report-export-button:hover { background: #6c589c; }
-.report-tabs { display: flex; gap: 4px; margin: 0 0 22px; overflow-x: auto; border-bottom: 1px solid #e8e1ef; }
-.report-tabs button { flex: 0 0 auto; min-height: 43px; padding: 0 17px; border: 0; border-bottom: 2px solid transparent; border-radius: 10px 10px 0 0; background: transparent; color: #746a82; font-size: 12px; cursor: pointer; }
-.report-tabs button:hover { color: #21172b; background: #f4eff9a8; }
-.report-tabs button.is-active { border-bottom-color: #7056a2; background: #f4eff9; color: #21172b; font-weight: 700; }
+/* Finance Reports uses the same heading, filters, cards, and table details as Expenses and Product Costs. */
+.reports-page .reports-heading { margin-bottom: 22px; }
+.report-tabs { width: fit-content; max-width: 100%; margin: 0 0 18px; overflow-x: auto; }
+.report-tabs button { flex: 0 0 auto; white-space: nowrap; }
 .report-data-note { display: flex; align-items: center; gap: 8px; margin: -7px 0 17px; color: #82798d; font-size: 10px; }
 .report-data-note svg { flex: 0 0 auto; color: #7056a2; }
-.report-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 24px; }
-.report-metric-card { min-height: 142px; padding: 20px 22px 17px; }
+.report-kpis { margin-bottom: 28px; }
 .report-metric-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .report-metric-heading .kpi-label { max-width: 72%; line-height: 1.45; }
 .report-metric-badge { flex: 0 0 auto; padding: 4px 9px; border-radius: 999px; background: #ebf8f2; color: #1e7e5a; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .report-metric-badge.warning { background: #fdf6e9; color: #a86e18; }
 .report-metric-badge.subtle { background: #f2eefa; color: #6c589c; }
 .report-metric-badge.negative { background: #fdeef0; color: #b32644; }
-.report-metric-card > strong { display: block; margin: 12px 0 6px; color: #1e162a; font-family: var(--font-serif); font-size: clamp(1.65rem, 2.1vw, 2.1rem); font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .report-metric-card > strong.report-channel-value { font-size: clamp(1.35rem, 1.8vw, 1.75rem); }
-.report-metric-card > small { color: #82798d; font-size: 11px; line-height: 1.45; }
-.report-card { min-width: 0; margin-bottom: 22px; overflow: hidden; border: 1px solid #e6e1f4; border-radius: 17px; background: #fff; box-shadow: 0 2px 8px -2px rgba(30,22,42,.04), 0 1px 3px rgba(108,88,156,.03); }
+.report-card { min-width: 0; margin-bottom: 22px; overflow: hidden; border: 1px solid #e9e1f1; border-radius: 13px; background: #fff; box-shadow: 0 4px 14px rgba(62,40,89,.025); }
 .report-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 84px; padding: 19px 25px; border-bottom: 1px solid #f0ebf5; }
 .report-eyebrow { display: block; color: #7056a2; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-.report-card-heading h2, .report-mix-card h2 { margin-top: 4px; color: #21172b; font-family: var(--font-serif); font-size: 21px; font-weight: 600; line-height: 1.3; }
+.report-card-heading h2, .report-mix-card h2 { margin-top: 4px; color: #21172b; font-family: var(--font-serif); font-size: 24px; font-weight: 400; line-height: 1.3; }
 .report-period-meta { display: flex; align-items: center; gap: 14px; color: #625276; font-size: 11px; }
 .report-period-meta > span { padding: 6px 12px; border-radius: 999px; background: #f3ecf9; }
 .report-period-meta small { color: #82798d; font-size: 10px; letter-spacing: .08em; }
 .report-table-scroll { width: 100%; overflow-x: auto; }
 .report-table { width: 100%; border-collapse: collapse; text-align: left; }
-.report-table thead th { height: 43px; padding: 0 15px; border-bottom: 1px solid #ece7f2; background: #fcfbfe; color: #867a96; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.report-table tbody td { min-height: 42px; padding: 11px 15px; border-bottom: 1px solid #f3eff6; color: #4f465b; font-size: 12px; line-height: 1.4; }
+.report-table thead th { height: 48px; padding: 0 9px; border-bottom: 1px solid #ece7f2; background: #fff; color: #82798d; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.report-table tbody td { height: 74px; padding: 10px 9px; border-bottom: 1px solid #f0ebf4; color: #514a5b; font-size: 11px; line-height: 1.4; }
 .report-table tbody tr:last-child td { border-bottom: 0; }
 .report-table .report-number { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .report-table a, .report-link-label { color: #7056a2; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
@@ -664,7 +649,7 @@
 .sales-table .report-muted-number { color: #7e7489; }
 .sales-table .report-strong-number { color: #21172b; font-weight: 700; }
 .report-mix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-.report-mix-card { margin: 0; padding: 23px 25px; }
+.report-mix-card { margin: 0; padding: 25px 26px 20px; }
 .report-mix-card h2 { margin-bottom: 19px; }
 .report-mix-list { display: grid; gap: 15px; }
 .report-mix-item > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: #30273a; font-size: 12px; }
@@ -701,9 +686,9 @@
 .product-profit-table th:nth-child(4), .product-profit-table td:nth-child(4), .product-profit-table th:nth-child(5), .product-profit-table td:nth-child(5), .product-profit-table th:nth-child(6), .product-profit-table td:nth-child(6) { width: 12%; text-align: right; }
 .product-profit-table th:nth-child(7), .product-profit-table td:nth-child(7) { width: 9%; text-align: right; }
 .product-profit-table th:last-child, .product-profit-table td:last-child { width: 12%; text-align: center; }
-.report-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #f0ebf5; color: #82798d; font-size: 11px; }
-.report-pagination > div { display: flex; gap: 8px; }
-.report-pagination button { min-height: 32px; padding: 0 12px; border: 1px solid #e6e1f4; border-radius: 8px; background: #fff; color: #4f465b; font-size: 11px; cursor: pointer; }
+.report-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid #f0ebf5; color: #82798d; font-size: 10px; }
+.report-pagination > div { display: flex; gap: 5px; }
+.report-pagination button { min-width: 30px; min-height: 29px; padding: 0 10px; border: 1px solid #e6e1f4; border-radius: 6px; background: #fff; color: #4f465b; font-size: 10px; cursor: pointer; }
 .report-pagination button:disabled { opacity: .5; cursor: not-allowed; }
 .lot-table td:nth-child(2) small { display: block; margin-top: 3px; color: #82798d; }
 .lot-table tr.is-loss { background: #fffafa; }
@@ -716,15 +701,13 @@
 .lot-status.loss { background: #fdeef0; color: #b32644; }
 .report-empty { padding: 30px !important; color: #82798d !important; text-align: center; }
 @media (max-width: 1100px) {
-  .reports-page .reports-heading { align-items: flex-start; flex-direction: column; }
-  .reports-heading-actions { width: 100%; justify-content: space-between; }
+  .reports-page .reference-heading { align-items: flex-start; flex-direction: column; }
+  .reports-page .reference-heading-actions { width: 100%; justify-content: space-between; }
   .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .reports-heading .reference-title-block h1 { font-size: 2.4rem; }
-  .reports-heading .reference-title-block p { font-size: 13px; }
-  .reports-heading-actions { align-items: stretch; flex-direction: column; }
-  .reports-heading-actions .period-control { justify-content: space-between; }
+  .reports-page .reference-heading-actions { align-items: stretch; flex-direction: column; }
+  .reports-page .reference-heading-actions .period-control { justify-content: space-between; }
   .report-mix-grid { grid-template-columns: 1fr; }
   .report-lot-controls { align-items: stretch; flex-direction: column; }
   .report-lot-controls > div { align-items: stretch; flex-direction: column; }
@@ -732,12 +715,8 @@
   .report-card-heading { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 480px) {
-  .reports-heading .reference-title-block h1 { font-size: 2rem; }
-  .reports-heading .reference-title-block p { font-size: 12px; }
   .report-kpis { gap: 10px; }
-  .report-metric-card { min-height: 126px; padding: 14px; }
   .report-metric-heading .kpi-label { font-size: 9px; }
-  .report-metric-card > strong { font-size: 1.45rem; }
   .report-metric-card > strong.report-channel-value { font-size: 1.1rem; }
   .report-metric-badge { padding: 3px 6px; font-size: 8px; }
   .report-card-heading { padding: 17px; }

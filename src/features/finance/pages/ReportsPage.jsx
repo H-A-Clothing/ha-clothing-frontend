@@ -78,7 +78,7 @@ function MetricCard({ label, value, badge, detail, badgeTone = "positive", value
 }
 
 function ReportTabs({ active, onChange }) {
-  return <nav className="report-tabs" aria-label="Financial reports">{REPORT_TABS.map((tab) => <button type="button" key={tab.id} className={active === tab.id ? "is-active" : ""} aria-current={active === tab.id ? "page" : undefined} onClick={() => onChange(tab.id)}>{tab.label}</button>)}</nav>;
+  return <nav className="report-tabs ledger-categories" aria-label="Financial reports">{REPORT_TABS.map((tab) => <button type="button" key={tab.id} className={active === tab.id ? "is-selected" : ""} aria-current={active === tab.id ? "page" : undefined} onClick={() => onChange(tab.id)}>{tab.label}</button>)}</nav>;
 }
 
 function ReportState({ loading, error, emptyMessage, hasRows, colSpan }) {
@@ -221,7 +221,7 @@ export default function ReportsPage() {
     const timer = setTimeout(() => {
       let request;
       if (activeTab === "profit-loss") request = getProfitLossReport(periodParams);
-      else if (activeTab === "sales") request = getSalesReport({ ...periodParams, granularity: period === "Drops" ? "month" : "day" });
+      else if (activeTab === "sales") request = getSalesReport({ ...periodParams, granularity: period === "Quarterly" ? "month" : "day" });
       else request = getProductProfitabilityReport({ ...periodParams, view, search, page, limit: 20 });
       request.then((response) => { if (current) setReportData(response.data); })
         .catch((requestError) => { if (current) setError(requestError.message || "Could not load finance report data"); })
@@ -236,7 +236,7 @@ export default function ReportsPage() {
     try {
       const [pnlResponse, salesResponse, firstProductPage] = await Promise.all([
         getProfitLossReport(periodParams),
-        getSalesReport({ ...periodParams, granularity: period === "Drops" ? "month" : "day" }),
+        getSalesReport({ ...periodParams, granularity: period === "Quarterly" ? "month" : "day" }),
         getProductProfitabilityReport({ ...periodParams, view: "product", page: 1, limit: 100 }),
       ]);
       const products = [...firstProductPage.data.rows];
@@ -259,12 +259,12 @@ export default function ReportsPage() {
 
   const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
   return <main className="expense-content reference-expense-page reports-page">
-    <div className="reference-heading reports-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Reports</div><h1>Financial Reports</h1><p>Core accounting statements, sales performance, product profitability, and campaign ROI.</p></div>
-      <div className="reports-heading-actions"><div className="period-control" aria-label="Report period">{["Weekly", "Monthly", "Drops"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => { setPeriod(value); setPage(1); }} key={value}>{value === "Monthly" ? `Monthly Q${currentQuarter}` : value}</button>)}</div><button type="button" className="report-export-button" onClick={exportAll} disabled={exporting}><Icon name="download" size={16}/> {exporting ? "Exporting…" : "Export All (CSV)"}</button></div>
+    <div className="reference-heading reports-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Reports</div><h1>Financial Reports</h1><p>Review operating results, sales activity, and product profitability from recorded finance data.</p></div>
+      <div className="reference-heading-actions"><div className="period-control" aria-label="Report period">{["Weekly", "Monthly", "Quarterly"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => { setPeriod(value); setPage(1); }} key={value}>{value === "Quarterly" ? `Q${currentQuarter}` : value}</button>)}</div><button type="button" className="expense-button export-button" onClick={exportAll} disabled={exporting}><Icon name="download" size={14}/> {exporting ? "Exporting…" : "Export All (CSV)"}</button></div>
     </div>
     <ReportTabs active={activeTab} onChange={(tab) => { setActiveTab(tab); setPage(1); }}/>
-    {error && <div className="report-data-note" role="alert"><Icon name="info" size={14}/> {error}</div>}
-    {exportError && <div className="report-data-note" role="alert"><Icon name="info" size={14}/> Export failed: {exportError}</div>}
+    {error && <div className="expense-error" role="alert">{error}</div>}
+    {exportError && <div className="expense-error" role="alert">Export failed: {exportError}</div>}
     {activeTab === "profit-loss" && <ProfitLossReport data={reportData} loading={loading} error={error} periodLabel={periodLabel}/>}
     {activeTab === "sales" && <SalesReport data={reportData} loading={loading} error={error} periodLabel={periodLabel}/>}
     {activeTab === "profitability" && <ProductProfitabilityReport data={reportData} loading={loading} error={error} periodLabel={periodLabel} view={view} onViewChange={(nextView) => { setView(nextView); setPage(1); }} search={search} onSearchChange={(value) => { setSearch(value); setPage(1); }} page={page} onPageChange={setPage}/>}
