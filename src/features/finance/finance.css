@@ -482,113 +482,51 @@
   .category-add-form .expense-field { width: 100%; }
 }
 
-/* Product costs: garment economics table with a linked audit panel. */
-.product-costs-page .product-costs-heading { align-items: flex-end; gap: 24px; }
-.product-costs-heading .reference-title-block { max-width: 650px; }
-.product-costs-heading .reference-eyebrow { text-transform: uppercase; }
-.product-costs-heading .reference-title-block h1 { font-size: clamp(2.2rem, 3.2vw, 3rem); }
-.product-costs-heading .reference-title-block p { max-width: 660px; margin-top: 7px; font-size: 13px; line-height: 1.5; }
-.product-cost-actions { display: flex; align-items: center; gap: 12px; }
-.product-cost-actions .period-control { display: flex; gap: 2px; padding: 4px; border: 1px solid #e4d9ee; border-radius: 12px; background: #f1eaf7; }
-.product-cost-actions .period-control button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: #665c74; font-size: 11px; cursor: pointer; }
-.product-cost-actions .period-control button.is-selected { background: #21172b; color: #fff; font-weight: 700; }
-.product-cost-export { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 18px; border: 0; border-radius: 10px; background: #21172b; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; transition: background .16s ease, transform .16s ease; }
-.product-cost-export svg { color: #b7a0e8; }
-.product-cost-export:hover { transform: translateY(-1px); background: #6c589c; }
-.product-cost-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.product-cost-kpis .expense-kpi { min-height: 132px; }
-.product-cost-kpis .expense-kpi > strong { margin: 10px 0 7px; font-size: clamp(1.65rem, 2.2vw, 2.1rem); }
-.product-cost-kpis .cost-positive { color: #1e7e5a; }
-.product-cost-workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, .94fr); align-items: start; gap: 24px; }
-.product-cost-table-card, .product-cost-audit-card { min-width: 0; overflow: hidden; border: 1px solid #e6e1f4; border-radius: 17px; background: #fff; box-shadow: 0 2px 8px -2px rgba(30,22,42,.04), 0 1px 3px rgba(108,88,156,.03); }
-.product-cost-table-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px; border-bottom: 1px solid #f0ebf5; }
-.cost-category-tabs { display: flex; min-width: 0; align-items: center; gap: 3px; padding: 4px; overflow-x: auto; border: 1px solid #e6ddf0; border-radius: 13px; background: #f4eff9; }
-.cost-category-tabs button { flex: 0 0 auto; min-height: 40px; padding: 0 13px; border: 0; border-radius: 9px; background: transparent; color: #6e637d; font-size: 12px; cursor: pointer; }
-.cost-category-tabs button.is-selected { background: #fff; color: #21172b; font-weight: 700; box-shadow: 0 1px 4px rgba(48,32,69,.08); }
-.product-cost-search { width: min(290px, 40%); min-height: 38px; flex: 0 1 290px; border-radius: 12px; }
-.product-cost-table-wrap { overflow-x: auto; }
-.product-cost-table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
-.product-cost-table th { height: 44px; padding: 0 12px; border-bottom: 1px solid #ece7f2; background: #fcfbfe; color: #867a96; font-size: 10px; font-weight: 700; letter-spacing: .11em; text-align: left; text-transform: uppercase; }
-.product-cost-table th:first-child { width: 29%; padding-left: 22px; }
-.product-cost-table th:nth-child(2) { width: 13%; }
-.product-cost-table th:nth-child(3), .product-cost-table th:nth-child(4) { width: 14%; text-align: right; }
-.product-cost-table th:nth-child(5) { width: 15%; text-align: center; }
-.product-cost-table th:last-child { width: 15%; padding-right: 18px; text-align: center; }
-.product-cost-table td { height: 86px; padding: 12px; border-bottom: 1px solid #f1edf5; color: #70677b; font-size: 12px; }
-.product-cost-table tr { cursor: pointer; transition: background .14s ease; }
-.product-cost-table tbody tr:hover, .product-cost-table tbody tr.is-selected { background: #faf6fd; }
-.product-cost-table td:first-child { padding-left: 22px; }
-.product-cost-table td:first-child strong { display: block; color: #21172b; font-family: var(--font-serif); font-size: 15px; font-weight: 600; line-height: 1.2; }
-.product-cost-table td:first-child small { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 5px; color: #796d88; font-size: 11px; line-height: 1.4; }
-.product-cost-table td:first-child code, .cost-target-heading code { color: #82758f; font-family: var(--font-sans); font-size: 10px; letter-spacing: .04em; }
-.product-cost-table td:first-child i { color: #b3a8c4; font-style: normal; }
-.product-cost-table .cost-number { color: #21172b; font-variant-numeric: tabular-nums; text-align: right; }
-.product-cost-table .cost-margin { color: #1e7e5a; font-variant-numeric: tabular-nums; text-align: center; }
-.cost-status { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 999px; background: #ebf8f2; color: #1e7e5a; font-size: 10px; font-weight: 600; }
-.cost-status i { width: 6px; height: 6px; border-radius: 50%; background: #1e9a70; }
-.product-cost-empty { height: 110px !important; color: #83798e !important; text-align: center; }
-.product-cost-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; color: #82798d; font-size: 11px; }
-.product-cost-pagination > div { display: flex; align-items: center; gap: 5px; }
-.product-cost-pagination button { min-width: 32px; height: 31px; padding: 0 10px; border: 1px solid #e6e1f4; border-radius: 8px; background: #fff; color: #6e637d; font-size: 11px; }
-.product-cost-pagination button:disabled { opacity: .5; }
-.product-cost-pagination button.is-current { border-color: #21172b; background: #21172b; color: #fff; }
-.cost-target-section { padding: 25px 24px 21px; border-bottom: 1px solid #f0ebf5; }
-.cost-target-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.cost-section-label { display: block; color: #7056a2; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-.cost-target-heading h2 { margin: 7px 0 4px; color: #21172b; font-family: var(--font-serif); font-size: 19px; font-weight: 600; line-height: 1.25; }
-.cost-target-dot { width: 9px; height: 9px; flex: 0 0 auto; margin-top: 8px; border-radius: 50%; background: #15966b; }
-.cost-target-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; padding-top: 17px; border-top: 1px solid #f0ebf5; }
-.cost-target-metrics span { display: block; margin-bottom: 5px; color: #877d91; font-size: 10px; text-transform: uppercase; }
-.cost-target-metrics strong { color: #21172b; font-family: var(--font-serif); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.cost-target-metrics .cost-margin { color: #1e7e5a; }
-.cost-audit-content { display: grid; gap: 24px; padding: 22px 24px 24px; }
-.cost-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
-.cost-section-heading strong { color: #7056a2; font-family: var(--font-sans); font-size: 11px; font-variant-numeric: tabular-nums; }
-.cost-trend-chart { padding: 12px 12px 10px; border: 1px solid #f0ebf8; border-radius: 13px; background: #faf8fd; }
-.cost-trend-chart svg { display: block; width: 100%; height: 66px; overflow: visible; }
-.cost-trend-chart polyline { fill: none; stroke: #7056a2; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
-.cost-trend-chart circle { fill: #7056a2; stroke: #7056a2; stroke-width: 1.5; }
-.cost-trend-chart circle.is-current { fill: #fff; stroke: #21172b; stroke-width: 2.5; }
-.cost-trend-labels { display: flex; align-items: center; justify-content: space-between; gap: 5px; color: #8b7f9a; font-family: var(--font-sans); font-size: 9px; }
-.cost-trend-labels strong { color: #21172b; font-weight: 700; }
-.cost-revision-log { display: grid; gap: 10px; }
-.cost-revision-log > .cost-section-label { margin-bottom: 2px; }
-.cost-revision-entry { padding: 12px; border: 1px solid #f0ebf8; border-radius: 12px; background: #fff; }
-.cost-revision-entry.is-current { background: #faf8fd; }
-.cost-revision-entry > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cost-revision-entry strong { color: #554964; font-family: var(--font-serif); font-size: 13px; }
-.cost-revision-entry time { color: #8b7f9a; font-size: 9px; white-space: nowrap; }
-.cost-revision-entry p { margin-top: 6px; color: #6e637c; font-size: 11px; line-height: 1.5; }
-.cost-revision-form { padding-top: 17px; border-top: 1px solid #f0ebf5; }
-.cost-revision-form > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
-.cost-revision-form input { min-width: 0; height: 39px; flex: 1 1 110px; padding: 0 11px; border: 1px solid #e4daf0; border-radius: 9px; background: #fcfbfe; color: #21172b; font-size: 11px; }
-.cost-revision-form input:focus { border-color: #7056a2; outline: 2px solid rgba(186,167,232,.25); }
-.cost-revision-form button { min-height: 39px; padding: 0 13px; border: 0; border-radius: 9px; background: #21172b; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
-.cost-revision-form button:disabled { cursor: not-allowed; opacity: .55; }
-@media (max-width: 1100px) {
-  .product-cost-workspace { grid-template-columns: minmax(0, 1fr); }
-  .product-cost-audit-card { display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.2fr); }
-  .cost-target-section { border-right: 1px solid #f0ebf5; border-bottom: 0; }
-}
+/* Product Costs reuses the Expense Management controls, table, and type scale. */
+.product-costs-page .reference-heading { align-items: flex-end; }
+.product-costs-page .reference-heading-actions { align-items: center; }
+.product-costs-page .expense-kpi > strong { font-size: clamp(1.35rem, 2vw, 1.9rem); }
+.product-cost-ledger { margin-bottom: 18px; }
+.product-cost-filters { min-width: 0; }
+.product-cost-filters .ledger-categories { max-width: 100%; overflow-x: auto; }
+.product-cost-filters .ledger-categories button { flex: 0 0 auto; }
+.product-cost-table { min-width: 880px; }
+.product-cost-table th:nth-child(1) { width: 21%; }
+.product-cost-table th:nth-child(2) { width: 15%; }
+.product-cost-table th:nth-child(3) { width: 10%; text-align: right; }
+.product-cost-table th:nth-child(4), .product-cost-table th:nth-child(5), .product-cost-table th:nth-child(6) { width: 15%; text-align: right; }
+.product-cost-table th:nth-child(7) { width: 9%; text-align: right; }
+.product-cost-table td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.product-cost-table tbody tr.is-selected { background: #faf6fd; }
+.product-cost-select { display: block; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.product-cost-select .vendor-name { font-family: var(--font-sans); }
+.product-cost-select .expense-reference { margin-top: 2px; }
+.product-cost-table .cost-number { color: #514a5b; }
+.product-cost-table .expense-amount { font-size: 13px !important; }
+.product-cost-table .cost-margin { color: #1e7e5a; font-weight: 600; }
+.product-cost-tools .ledger-search { width: min(360px, 100%); }
+.product-cost-detail { margin-top: 18px; }
+.product-cost-detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 17px 0 9px; }
+.product-cost-detail-grid > div { min-width: 0; }
+.product-cost-detail-grid span { display: block; margin-bottom: 5px; color: var(--color-text-muted); font-size: 10px; text-transform: uppercase; }
+.product-cost-detail-grid strong { color: var(--color-ink); font-family: var(--font-serif); font-size: 17px; font-weight: 500; }
+.product-cost-detail-grid .cost-margin { color: #1e7e5a; }
+.product-cost-data-note { padding-top: 12px; border-top: 1px solid #f0ebf4; color: var(--color-text-muted); font-size: 11px; }
+.product-costs-page .expense-kpi > strong { overflow: hidden; text-overflow: ellipsis; }
+.product-costs-page .reference-table .expense-reference { text-transform: none; }
+.product-costs-page .journal-footer .page-selected { min-width: 44px; padding: 4px 7px; border-radius: 5px; text-align: center; }
 @media (max-width: 760px) {
-  .product-costs-page .product-costs-heading { align-items: flex-start; flex-direction: column; }
-  .product-cost-actions { width: 100%; flex-wrap: wrap; }
-  .product-cost-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .product-cost-table-controls { align-items: stretch; flex-direction: column; }
-  .cost-category-tabs { max-width: 100%; }
-  .product-cost-search { width: 100%; flex-basis: auto; }
-  .product-cost-audit-card { display: block; }
-  .cost-target-section { border-right: 0; border-bottom: 1px solid #f0ebf5; }
+  .product-costs-page .reference-heading { align-items: flex-start; }
+  .product-costs-page .reference-heading-actions { width: 100%; flex-wrap: wrap; }
+  .product-cost-filters { width: 100%; }
+  .product-cost-filters .ledger-categories { width: 100%; }
+  .product-cost-tools { align-items: stretch; flex-direction: column; }
+  .product-cost-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
-  .product-cost-actions .period-control { width: 100%; justify-content: space-between; }
-  .product-cost-actions .period-control button { padding: 0 8px; }
-  .product-cost-export { width: 100%; }
-  .product-cost-kpis { gap: 10px; }
-  .product-cost-kpis .expense-kpi { min-height: 120px; padding: 14px; }
-  .product-cost-pagination { align-items: flex-start; flex-direction: column; }
-  .cost-target-section, .cost-audit-content { padding-right: 16px; padding-left: 16px; }
-  .cost-trend-labels { font-size: 8px; }
+  .product-costs-page .reference-heading-actions .period-control { width: 100%; justify-content: space-between; }
+  .product-costs-page .reference-heading-actions .export-button { width: 100%; }
+  .product-cost-table { min-width: 850px; }
 }
 
 /* Finance Reports uses the same heading, filters, cards, and table details as Expenses and Product Costs. */

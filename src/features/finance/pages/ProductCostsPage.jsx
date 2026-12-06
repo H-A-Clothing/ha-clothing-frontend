@@ -1,142 +1,185 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Icon from "../../../components/Icon";
+import { getProductProfitabilityReport } from "../../../api/finance";
 
-const initialGarments = [
-  { sku: "HA-TOP-002-L", name: "Contrast Binding Fitted Top", category: "Tops", color: "Noir / Lilac", retailPrice: 68, unitCost: 21.5, history: [
-    { amount: 21.5, date: "Oct 12, 2025", note: "Silk indexation +8% approved for Q3 run by M. Laurent." },
-    { amount: 20, date: "Jul 18, 2025", note: "Artisan cut adjustments by Atelier Merchandising." },
-    { amount: 18.5, date: "May 04, 2025", note: "Initial pre-production baseline cost." },
-  ] },
-  { sku: "HA-DRS-004-M", name: "Tiered Silk Chiffon Maxi", category: "Dresses", color: "Lavender Mist", retailPrice: 135, unitCost: 42, history: [
-    { amount: 42, date: "Sep 24, 2025", note: "Current atelier production cost." },
-    { amount: 39.5, date: "Jun 16, 2025", note: "Silk sourcing adjustment." },
-    { amount: 37, date: "Mar 02, 2025", note: "Initial production baseline." },
-  ] },
-  { sku: "HA-TRS-011-S", name: "Pleated Crepe Cigarette Trouser", category: "Tailoring", color: "Deep Damson", retailPrice: 110, unitCost: 36.8, history: [
-    { amount: 36.8, date: "Sep 19, 2025", note: "Current atelier production cost." },
-    { amount: 34.2, date: "Jun 05, 2025", note: "Crepe fabric adjustment." },
-    { amount: 32, date: "Feb 20, 2025", note: "Initial production baseline." },
-  ] },
-  { sku: "HA-OUT-009-M", name: "Organza Atelier Trench Coat", category: "Tailoring", color: "Amethyst", retailPrice: 245, unitCost: 82, history: [
-    { amount: 82, date: "Sep 12, 2025", note: "Current atelier production cost." },
-    { amount: 78, date: "Jun 02, 2025", note: "Lining and trim adjustment." },
-    { amount: 74, date: "Jan 28, 2025", note: "Initial production baseline." },
-  ] },
-  { sku: "HA-TOP-014-XS", name: "Asymmetric Cowl Neck Camisole", category: "Tops", color: "Heather Satin", retailPrice: 54, unitCost: 18.2, history: [
-    { amount: 18.2, date: "Aug 28, 2025", note: "Current atelier production cost." },
-    { amount: 17.4, date: "May 12, 2025", note: "Satin sourcing adjustment." },
-    { amount: 16.8, date: "Feb 10, 2025", note: "Initial production baseline." },
-  ] },
-];
+const PAGE_SIZE = 10;
+const API_PAGE_SIZE = 100;
 
-const currency = (value) => `$${Number(value).toFixed(2)}`;
-const margin = (garment) => ((garment.retailPrice - garment.unitCost) / garment.retailPrice) * 100;
+async function loadProductReport(params) {
+  const firstPage = await getProductProfitabilityReport({ ...params, page: 1, limit: API_PAGE_SIZE });
+  const report = firstPage.data;
+  const pageCount = Math.ceil((report.meta?.total ?? report.rows.length) / API_PAGE_SIZE);
+  const remainingPages = await Promise.all(Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
+    getProductProfitabilityReport({ ...params, page: index + 2, limit: API_PAGE_SIZE })
+  ));
+  return { ...report, rows: [...report.rows, ...remainingPages.flatMap((response) => response.data.rows)] };
+}
 
-function CostTrend({ history }) {
-  const points = [...history].reverse();
-  const amounts = points.map(({ amount }) => amount);
-  const min = Math.min(...amounts);
-  const range = Math.max(...amounts) - min || 1;
-  const plotted = amounts.map((amount, index) => ({
-    x: 18 + (index * 244) / Math.max(amounts.length - 1, 1),
-    y: 45 - ((amount - min) / range) * 29,
-  }));
-  const middle = points[Math.floor(points.length / 2)];
-  return <div className="cost-trend-chart">
-    <svg viewBox="0 0 280 60" preserveAspectRatio="none" role="img" aria-label="Unit cost progression">
-      <polyline points={plotted.map(({ x, y }) => `${x},${y}`).join(" ")} />
-      {plotted.map(({ x, y }, index) => <circle key={`${x}-${y}`} cx={x} cy={y} r={index === plotted.length - 1 ? 3.5 : 3} className={index === plotted.length - 1 ? "is-current" : ""} />)}
-    </svg>
-    <div className="cost-trend-labels"><span>{points[0]?.date.slice(0, 3)} {points[0]?.date.slice(-4)}</span><span>{middle?.date.slice(0, 3)} {middle?.date.slice(-4)}</span><strong>Current ({currency(history[0]?.amount)})</strong></div>
-  </div>;
+function dateRange(period) {
+  const today = new Date();
+  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let from;
+  if (period === "Weekly") {
+    from = new Date(to);
+    from.setDate(from.getDate() - ((from.getDay() + 6) % 7));
+  } else if (period === "Quarterly") {
+    from = new Date(to.getFullYear(), Math.floor(to.getMonth() / 3) * 3, 1);
+  } else {
+    from = new Date(to.getFullYear(), to.getMonth(), 1);
+  }
+  const format = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return { from: format(from), to: format(to) };
+}
+
+function money(value, currency = "LKR") {
+  if (value === null || value === undefined || value === "") return "—";
+  return new Intl.NumberFormat("en-LK", { style: "currency", currency, minimumFractionDigits: 2 }).format(Number(value));
+}
+
+function formatNumber(value) {
+  return Number(value ?? 0).toLocaleString("en-LK");
+}
+
+function marginPercent(value) {
+  return value === null || value === undefined || !Number.isFinite(Number(value)) ? "—" : `${Number(value).toFixed(1)}%`;
+}
+
+function exportCsv(products, currency) {
+  const rows = [
+    ["Product", "SKU", "Category", "Units Sold", `Revenue (${currency})`, `COGS (${currency})`, `Profit (${currency})`, "Gross Margin"],
+    ...products.map((product) => [product.product_name, product.sku ?? "", product.category ?? "", product.units, product.revenue, product.cogs, product.profit, marginPercent(product.marginPct)]),
+  ];
+  const csv = rows.map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "ha-product-costs.csv";
+  anchor.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function ProductCostsPage() {
-  const [garments, setGarments] = useState(initialGarments);
-  const [selectedSku, setSelectedSku] = useState(initialGarments[0].sku);
-  const [category, setCategory] = useState("All Garments");
+  const [period, setPeriod] = useState("Monthly");
+  const [report, setReport] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [period, setPeriod] = useState("Monthly Q2");
-  const [newCost, setNewCost] = useState("");
+  const [category, setCategory] = useState("All categories");
+  const [page, setPage] = useState(1);
+  const [selectedKey, setSelectedKey] = useState("");
+  const range = useMemo(() => dateRange(period), [period]);
 
-  const filteredGarments = useMemo(() => garments.filter((garment) => {
-    const categoryMatches = category === "All Garments" || garment.category === category;
-    const term = search.trim().toLowerCase();
-    const searchMatches = !term || `${garment.name} ${garment.sku} ${garment.category} ${garment.color}`.toLowerCase().includes(term);
-    return categoryMatches && searchMatches;
-  }), [garments, category, search]);
-  const selectedGarment = garments.find((garment) => garment.sku === selectedSku) ?? garments[0];
+  useEffect(() => {
+    let current = true;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setError("");
+      setReport(null);
+      loadProductReport({ ...range, view: "product", search: search.trim() })
+        .then((response) => {
+          if (current) {
+            setReport(response);
+            setPage(1);
+            setSelectedKey("");
+          }
+        })
+        .catch((requestError) => { if (current) setError(requestError.message || "Could not load product cost data."); })
+        .finally(() => { if (current) setLoading(false); });
+    }, search ? 250 : 0);
+    return () => { current = false; clearTimeout(timer); };
+  }, [range, search]);
 
-  const exportCsv = () => {
-    const rows = [["Garment", "SKU", "Category", "Retail Price (USD)", "Unit COGS (USD)", "Gross Margin"], ...filteredGarments.map((garment) => [garment.name, garment.sku, garment.category, garment.retailPrice.toFixed(2), garment.unitCost.toFixed(2), `${margin(garment).toFixed(1)}%`])];
-    const csv = rows.map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "ha-product-costs.csv";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const recordRevision = (event) => {
-    event.preventDefault();
-    const amount = Number(newCost);
-    if (!Number.isFinite(amount) || amount <= 0 || !selectedGarment) return;
-    const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" }).format(new Date());
-    setGarments((current) => current.map((garment) => garment.sku === selectedSku
-      ? { ...garment, unitCost: amount, history: [{ amount, date, note: "Cost revision recorded by Finance Admin." }, ...garment.history] }
-      : garment));
-    setNewCost("");
-  };
-
-  if (!selectedGarment) return null;
+  const products = report?.rows ?? [];
+  const categories = useMemo(() => [...new Set(products.map((product) => product.category).filter(Boolean))].sort(), [products]);
+  const filteredProducts = useMemo(() => products.filter((product) => category === "All categories" || product.category === category), [products, category]);
+  const pageCount = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const visibleProducts = filteredProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const selectedProduct = filteredProducts.find((product) => `${product.product_id ?? product.product_name}-${product.variant_id ?? "product"}` === selectedKey) ?? visibleProducts[0] ?? filteredProducts[0] ?? null;
+  const currency = report?.currency ?? "LKR";
+  const summary = report?.summary;
+  const quarter = Math.floor(new Date().getMonth() / 3) + 1;
+  const onExport = () => exportCsv(filteredProducts, currency);
 
   return <main className="expense-content reference-expense-page product-costs-page">
     <div className="reference-heading product-costs-heading">
       <div className="reference-title-block">
-        <div className="reference-eyebrow"><span>Atelier back-office</span><i/> Ledger</div>
+        <div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Product costs</div>
         <h1>Product Cost Management</h1>
-        <p>Unit manufacturing economics, procurement costs, and gross margin integrity across the atelier collection.</p>
+        <p>Review product revenue, cost of goods, and gross margins from recorded sales.</p>
       </div>
-      <div className="product-cost-actions">
-        <div className="period-control" aria-label="Product cost period">{["Weekly", "Monthly Q2", "Drops"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => setPeriod(value)} key={value}>{value}</button>)}</div>
-        <button type="button" className="product-cost-export" onClick={exportCsv}><Icon name="download" size={16}/> Export / Update</button>
+      <div className="reference-heading-actions">
+        <div className="period-control" aria-label="Filter product costs by period">
+          {["Weekly", "Monthly", "Quarterly"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => { setPeriod(value); setPage(1); }} key={value}>{value === "Quarterly" ? `Q${quarter}` : value}</button>)}
+        </div>
+        <button type="button" className="expense-button export-button" onClick={onExport} disabled={!filteredProducts.length || loading}><Icon name="arrowUpRight" size={14}/> Export CSV</button>
       </div>
     </div>
+
+    {error && <div className="expense-error" role="alert">{error}</div>}
 
     <section className="expense-kpis product-cost-kpis" aria-label="Product cost summary">
-      <article className="expense-kpi"><span className="kpi-label">Gross Margin</span><strong>64.8%</strong><small className="cost-positive">Target 65% · On Track</small></article>
-      <article className="expense-kpi"><span className="kpi-label">Total COGS Value</span><strong>$412,850</strong><small>Across 52 active SKUs</small></article>
-      <article className="expense-kpi"><span className="kpi-label">Direct Craft Ratio</span><strong>58.2%</strong><small>Atelier tailoring &amp; silks</small></article>
-      <article className="expense-kpi"><span className="kpi-label">Inventory Audit Rate</span><strong>99.6%</strong><small>Reconciled for Q2</small></article>
+      <article className="expense-kpi"><div className="kpi-label">Product revenue</div><strong>{money(summary?.totalRevenue, currency)}</strong><small><i>{period === "Quarterly" ? `Q${quarter}` : period}</i> Recorded sales</small></article>
+      <article className="expense-kpi"><div className="kpi-label">Total COGS</div><strong>{money(summary?.totalCogs, currency)}</strong><small>Cost of goods sold</small></article>
+      <article className="expense-kpi"><div className="kpi-label">Gross product profit</div><strong>{money(summary?.grossProfit, currency)}</strong><small>{marginPercent(summary?.averageMarginPct)} average margin</small></article>
+      <article className="expense-kpi"><div className="kpi-label">Products with sales</div><strong>{report ? formatNumber(report.meta?.total) : "—"}</strong><small><i>{report ? formatNumber(report.missingCostCount) : "—"} missing</i> unit cost records</small></article>
     </section>
 
-    <div className="product-cost-workspace">
-      <section className="product-cost-table-card" aria-label="Garment costs">
-        <div className="product-cost-table-controls">
-          <div className="cost-category-tabs" aria-label="Filter garments by category">{["All Garments", "Tops", "Dresses", "Tailoring"].map((value) => <button type="button" className={category === value ? "is-selected" : ""} aria-pressed={category === value} onClick={() => setCategory(value)} key={value}>{value}{value === "All Garments" ? ` (${garments.length})` : ""}</button>)}</div>
-          <label className="ledger-search product-cost-search"><Icon name="search" size={16}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search garment or SKU…" aria-label="Search garment or SKU"/></label>
+    <section className="expense-journal reference-ledger product-cost-ledger" aria-label="Product cost ledger">
+      <div className="reference-ledger-heading">
+        <div><h2>Product cost ledger</h2><p>Cost and margin totals from sold order items</p></div>
+        <div className="ledger-actions product-cost-filters">
+          <div className="ledger-categories" aria-label="Filter by product category">
+            <button type="button" className={category === "All categories" ? "is-selected" : ""} aria-pressed={category === "All categories"} onClick={() => { setCategory("All categories"); setPage(1); }}>All categories</button>
+            {categories.map((name) => <button type="button" className={category === name ? "is-selected" : ""} aria-pressed={category === name} onClick={() => { setCategory(name); setPage(1); }} key={name}>{name}</button>)}
+          </div>
         </div>
-        <div className="product-cost-table-wrap"><table className="product-cost-table"><thead><tr><th>Garment / SKU</th><th>Category</th><th>Retail Price</th><th>Unit COGS</th><th>Gross Margin</th><th>Status</th></tr></thead><tbody>
-          {filteredGarments.map((garment) => <tr key={garment.sku} className={selectedSku === garment.sku ? "is-selected" : ""} onClick={() => setSelectedSku(garment.sku)}>
-            <td><strong>{garment.name}</strong><small><code>{garment.sku}</code><i>·</i>{garment.color}</small></td><td>{garment.category}</td><td className="cost-number">{currency(garment.retailPrice)}</td><td className="cost-number">{currency(garment.unitCost)}</td><td className="cost-margin">{margin(garment).toFixed(1)}%</td><td><span className="cost-status"><i/>{margin(garment) >= 65 ? "On Target" : "Review"}</span></td>
-          </tr>)}
-          {!filteredGarments.length && <tr><td colSpan="6" className="product-cost-empty">No garments match this filter.</td></tr>}
-        </tbody></table></div>
-        <footer className="product-cost-pagination"><span>Showing {filteredGarments.length} of {garments.length} garments</span><div><button type="button" disabled>Previous</button><button type="button" className="is-current">1</button><button type="button" disabled>Next</button></div></footer>
-      </section>
+      </div>
+      <div className="ledger-tools product-cost-tools">
+        <label className="ledger-search"><Icon name="search" size={15}/><input value={search} onChange={(event) => { setSearch(event.target.value); setCategory("All categories"); setPage(1); }} placeholder="Search product or SKU" aria-label="Search products or SKUs"/></label>
+        <span>{range.from} – {range.to}</span>
+      </div>
+      <div className="ledger-rule"/>
+      <div className="expense-table-wrap product-cost-table-wrap">
+        <table className="expense-table reference-table product-cost-table">
+          <thead><tr><th>Product / SKU</th><th>Category</th><th>Units sold</th><th>Revenue</th><th>COGS</th><th>Gross profit</th><th>Margin</th></tr></thead>
+          <tbody>
+            {visibleProducts.map((product) => {
+              const key = `${product.product_id ?? product.product_name}-${product.variant_id ?? "product"}`;
+              return <tr key={key} className={key === selectedKey ? "is-selected" : ""}>
+              <td><button type="button" className="product-cost-select" onClick={() => setSelectedKey(key)} aria-pressed={key === selectedKey}><strong className="vendor-name">{product.product_name}</strong>{product.sku && <small className="expense-reference">{product.sku}</small>}</button></td>
+              <td>{product.category || "Uncategorized"}</td>
+              <td>{formatNumber(product.units)}</td>
+              <td className="cost-number">{money(product.revenue, currency)}</td>
+              <td className="cost-number">{money(product.cogs, currency)}</td>
+              <td className="expense-amount">{money(product.profit, currency)}</td>
+              <td className="cost-margin">{marginPercent(product.marginPct)}</td>
+            </tr>;
+            })}
+          </tbody>
+        </table>
+        {loading && <div className="expense-empty">Loading product costs…</div>}
+        {!loading && !error && !visibleProducts.length && <div className="expense-empty">No product sales match this period and filters.</div>}
+      </div>
+      <div className="journal-footer">
+        <span>Showing {visibleProducts.length} of {filteredProducts.length} products</span>
+        <div aria-label="Product cost pages">
+          <button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page <= 1 || loading}>Previous</button>
+          <span className="page-selected">{page} / {pageCount}</span>
+          <button type="button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page >= pageCount || loading}>Next</button>
+        </div>
+      </div>
+    </section>
 
-      <aside className="product-cost-audit-card" aria-label="Selected garment cost details">
-        <section className="cost-target-section">
-          <div className="cost-target-heading"><div><span className="cost-section-label">Target Garment</span><h2>{selectedGarment.name}</h2><code>{selectedGarment.sku}</code></div><i className="cost-target-dot"/></div>
-          <div className="cost-target-metrics"><div><span>Retail Benchmark</span><strong>{currency(selectedGarment.retailPrice)}</strong></div><div><span>Gross Margin</span><strong className="cost-margin">{margin(selectedGarment).toFixed(1)}%</strong></div></div>
-        </section>
-        <div className="cost-audit-content">
-          <section className="cost-progression"><div className="cost-section-heading"><span className="cost-section-label">Cost Progression</span><strong>{currency(selectedGarment.history.at(-1)?.amount)} → {currency(selectedGarment.unitCost)}</strong></div><CostTrend history={selectedGarment.history}/></section>
-          <section className="cost-revision-log"><span className="cost-section-label">Revision Log</span>{selectedGarment.history.slice(0, 3).map((revision, index) => <article className={`cost-revision-entry${index === 0 ? " is-current" : ""}`} key={`${revision.date}-${revision.amount}`}><div><strong>{currency(revision.amount)} USD</strong><time>{revision.date}</time></div><p>{revision.note}</p></article>)}</section>
-          <form className="cost-revision-form" onSubmit={recordRevision}><label className="cost-section-label" htmlFor="new-unit-cost">Record Revision</label><div><input id="new-unit-cost" type="number" min="0.01" step="0.01" value={newCost} onChange={(event) => setNewCost(event.target.value)} placeholder="New cost ($ USD)" required/><button type="submit" disabled={!newCost}>Update Cost</button></div></form>
-        </div>
-      </aside>
-    </div>
+    {selectedProduct && <aside className="expense-journal product-cost-detail" aria-label="Selected product cost details">
+      <div className="journal-heading"><h2>{selectedProduct.product_name}</h2>{selectedProduct.sku && <span className="quarter-tag">{selectedProduct.sku}</span>}</div>
+      <div className="product-cost-detail-grid">
+        <div><span>Category</span><strong>{selectedProduct.category || "Uncategorized"}</strong></div>
+        <div><span>Units sold</span><strong>{formatNumber(selectedProduct.units)}</strong></div>
+        <div><span>Average unit cost</span><strong>{money(Number(selectedProduct.cogs || 0) / (Number(selectedProduct.units) || 1), currency)}</strong></div>
+        <div><span>Gross margin</span><strong className="cost-margin">{marginPercent(selectedProduct.marginPct)}</strong></div>
+      </div>
+      <p className="product-cost-data-note">Figures are calculated from recorded sales for the selected period. Cost revision history is not available from the current API.</p>
+    </aside>}
+    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
   </main>;
 }
