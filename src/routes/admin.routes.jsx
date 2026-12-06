@@ -7,8 +7,37 @@ import ProductCostsPage from "../features/finance/pages/ProductCostsPage";
 import ReportsPage from "../features/finance/pages/ReportsPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
 import FinanceSection from "../features/finance/components/FinanceSection";
+import AuthScope from "../features/account/components/AuthScope";
+import AdminShell from "../features/admin/components/AdminShell";
+import AdminDashboard from "../features/admin/pages/AdminDashboard";
+import AdminModulePage from "../features/admin/pages/AdminModulePage";
+import { adminModules } from "../features/admin/adminModules";
+import ProtectedRoute from "./ProtectedRoute";
+
+const adminPages = [
+  { index: true, element: <AdminDashboard /> },
+  ...adminModules.filter(({ path }) => path).map(({ path, label, summary }) => ({
+    path,
+    element: <AdminModulePage label={label} summary={summary} />,
+  })),
+];
 
 export const adminRoutes = [
+  ...(import.meta.env.DEV ? [{
+    path: "/admin/dashboard",
+    lazy: () => import("../features/admin/components/AdminDashboardPreview"),
+    children: adminPages,
+  }] : []),
+  {
+    path: "/admin",
+    element: <AuthScope />,
+    children: [
+      {
+        element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
+        children: adminPages,
+      },
+    ],
+  },
   {
     path: "/admin/finance",
     element: <FinanceLayout />,
