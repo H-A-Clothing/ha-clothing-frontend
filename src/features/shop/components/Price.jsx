@@ -1,6 +1,9 @@
 import { formatPrice } from "../../../utils/formatters";
 
 export default function Price({ price, salePrice, className = "" }) {
+  if (price == null) {
+    return <span className={`price price--pending ${className}`}>Price coming soon</span>;
+  }
   const onSale = salePrice !== null && salePrice !== undefined && salePrice < price;
   return (
     <span className={`price ${className}`}>

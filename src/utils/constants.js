@@ -3,9 +3,12 @@ export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localho
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== "false";
 
 export const STORE_NAME = "H&A Clothing";
-export const CURRENCY = "USD";
+// Sri Lankan business: all prices, orders and payments are in Sri Lankan rupees.
+export const CURRENCY = "LKR";
+export const CURRENCY_SYMBOL = "Rs";
 
-export const SIZES = ["XS", "S", "M", "L", "XL"];
+// Sizes used by H&A designs (from the size guide sheet).
+export const SIZES = ["Free size", "M", "L", "XL", "2XL"];
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest Arrivals" },
@@ -25,4 +28,6 @@ export const PAYMENT_STATUS = {
   PENDING: "pending",
   SUCCEEDED: "succeeded",
   FAILED: "failed",
+  CANCELLED: "cancelled",
+  REFUNDED: "refunded",
 };
