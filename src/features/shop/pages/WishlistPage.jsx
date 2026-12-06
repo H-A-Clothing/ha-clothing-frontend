@@ -50,12 +50,14 @@ function WishlistCard({ product, onMove, onRemove, onOpenSizeGuide }) {
         </Link>
         <Price price={product.price} salePrice={product.salePrice} />
 
-        <div className="wish-card__row">
-          <span className="field-label">
-            Colour: <strong>{color}</strong>
-          </span>
-          <ColorDots colors={product.colors} selected={color} onSelect={setColor} />
-        </div>
+        {product.colors.length > 0 && (
+          <div className="wish-card__row">
+            <span className="field-label">
+              Colour: <strong>{color}</strong>
+            </span>
+            <ColorDots colors={product.colors} selected={color} onSelect={setColor} />
+          </div>
+        )}
 
         <div className="wish-card__row">
           <span className="field-label">Select size</span>
@@ -74,7 +76,12 @@ function WishlistCard({ product, onMove, onRemove, onOpenSizeGuide }) {
         />
         {error && <p className="form-error">Select a size first.</p>}
 
-        <button type="button" className="btn btn--primary btn--block" disabled={!product.inStock} onClick={move}>
+        <button
+          type="button"
+          className="btn btn--primary btn--block"
+          disabled={!product.inStock || product.price == null}
+          onClick={move}
+        >
           <Icon name="bag" size={16} /> {product.inStock ? "Move to bag" : "Sold out"}
         </button>
       </div>
@@ -85,7 +92,7 @@ function WishlistCard({ product, onMove, onRemove, onOpenSizeGuide }) {
 export default function WishlistPage() {
   const { ids, remove, clear } = useWishlist();
   const { addItem } = useCart();
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [sizeGuideProduct, setSizeGuideProduct] = useState(null);
   const { data: products, loading } = useFetch(() => getWishlistProducts(ids), [ids.join(",")]);
 
   const moveToBag = (item) => {
@@ -131,7 +138,7 @@ export default function WishlistPage() {
               product={product}
               onMove={moveToBag}
               onRemove={() => remove(product.id)}
-              onOpenSizeGuide={() => setSizeGuideOpen(true)}
+              onOpenSizeGuide={() => setSizeGuideProduct(product)}
             />
           ))}
         </div>
@@ -158,7 +165,11 @@ export default function WishlistPage() {
         </p>
       </div>
 
-      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+      <SizeGuideModal
+        open={sizeGuideProduct !== null}
+        onClose={() => setSizeGuideProduct(null)}
+        products={sizeGuideProduct ? [sizeGuideProduct] : []}
+      />
     </div>
   );
 }

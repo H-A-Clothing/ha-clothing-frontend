@@ -5,9 +5,10 @@ const COLUMNS = [
     title: "Collection",
     links: [
       { to: "/new-arrivals", label: "New Arrivals" },
-      { to: "/shop/dresses", label: "Dresses" },
+      { to: "/shop/tshirts", label: "T-shirts" },
       { to: "/shop/tops", label: "Tops" },
-      { to: "/shop/skirts-trousers", label: "Skirts & Trousers" },
+      { to: "/shop/blouses", label: "Blouses" },
+      { to: "/shop/dresses", label: "Dresses" },
       { to: "/sale", label: "Sale" },
     ],
   },
@@ -38,8 +39,7 @@ export default function Footer({ compact = false }) {
         <div className="container site-footer__grid">
           <div>
             <div className="logo logo--left">
-              <span className="logo__mark">H&amp;A</span>
-              <span className="logo__sub">Clothing</span>
+              <img className="logo__img logo__img--footer" src="/brand/ha-logo.png" alt="H&A Clothing" />
             </div>
             <p className="muted site-footer__about">
               Contemporary silhouettes in limited capsules, tailored with care and made to last.

@@ -1,136 +1,124 @@
 // Mock catalogue data and filtering, used until the backend catalogue module is merged.
 // The response shapes here are the contract the backend should return.
-// To use real photos, put files in public/images/products/ and set `image: "/images/products/<file>"`.
+// Products are H&A's real designs, taken from the store's size guide sheet.
+// To add a photo, put the file in public/images/products/ and set `image: "/images/products/<file>"`.
 
 export const COLORS = {
-  lilac: { name: "Lilac Mist", hex: "#b8a4e3" },
-  damson: { name: "Damson", hex: "#4a2a4f" },
-  obsidian: { name: "Obsidian", hex: "#1c1724" },
-  ivory: { name: "Ivory Crepe", hex: "#f2ece0" },
-  olive: { name: "Pale Olive", hex: "#a3a58a" },
-  taupe: { name: "Rose Taupe", hex: "#c9a7a3" },
-  champagne: { name: "Champagne", hex: "#e9dcc4" },
+  white: { name: "White", hex: "#f5f2ec" },
+  black: { name: "Black", hex: "#1c1724" },
+  purple: { name: "Purple", hex: "#8e6cc9" },
+  greenBlue: { name: "Green Blue", hex: "#3f8f8c" },
+  leopard: { name: "Leopard Print", hex: "#8a7a6b" },
 };
 
 export const CATEGORIES = [
-  { slug: "dresses", label: "Dresses & Gowns", note: "Fluid silhouettes" },
-  { slug: "tops", label: "Tops & Knitwear", note: "Signature binding" },
-  { slug: "skirts-trousers", label: "Skirts & Trousers", note: "Straight & wide cut" },
-  { slug: "outerwear", label: "Tailored Outerwear", note: "Structured layers" },
+  { slug: "tshirts", label: "T-shirts", note: "Easy everyday tees" },
+  { slug: "tops", label: "Tops", note: "Signature tops" },
+  { slug: "blouses", label: "Blouses", note: "Relaxed and oversized blouses" },
+  { slug: "dresses", label: "Dresses & Frocks", note: "Fluid silhouettes" },
 ];
 
-const sizes = (stock) => ["XS", "S", "M", "L", "XL"].map((size, i) => ({ size, stock: stock[i] ?? 0 }));
+// Prices in LKR, by design number. null = price not set yet (the shop shows "Price coming soon"
+// and the item can't be added to the bag until a price is filled in).
+const PRICES = {
+  1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null, 9: null,
+  10: null, 11: null, 12: null, 13: null, 14: null, 15: null, 16: null, 17: null,
+};
 
-export const PRODUCTS = [
-  {
-    id: 1, slug: "tailored-a-line-midi-dress", name: "Tailored A-Line Midi Dress",
-    category: "dresses", collection: "Silk Capsule", price: 145, salePrice: null, badge: "New",
-    colors: [COLORS.lilac, COLORS.obsidian, COLORS.ivory], sizes: sizes([2, 5, 4, 3, 0]),
-    createdAt: "2026-10-12", sold: 120,
-  },
-  {
-    id: 2, slug: "contrast-binding-fitted-top", name: "Contrast Binding Fitted Top",
-    category: "tops", collection: "Separates", price: 88, salePrice: null, badge: null,
-    colors: [COLORS.obsidian, COLORS.ivory], sizes: sizes([4, 6, 3, 2, 1]),
-    createdAt: "2026-09-20", sold: 210,
-  },
-  {
-    id: 3, slug: "off-shoulder-column-gown", name: "Off Shoulder Column Gown",
-    category: "dresses", collection: "Evening", price: 220, salePrice: 168, badge: "Sale",
-    colors: [COLORS.damson, COLORS.taupe], sizes: sizes([0, 2, 3, 1, 1]),
-    createdAt: "2026-08-02", sold: 64,
-  },
-  {
-    id: 4, slug: "high-rise-pleated-trouser", name: "High-Rise Pleated Trouser",
-    category: "skirts-trousers", collection: "Tailoring", price: 135, salePrice: null, badge: "Atelier",
-    colors: [COLORS.taupe, COLORS.obsidian], sizes: sizes([3, 4, 4, 2, 2]),
-    createdAt: "2026-09-28", sold: 98,
-  },
-  {
-    id: 5, slug: "sculpted-cashmere-cardigan", name: "Sculpted Cashmere Cardigan",
-    category: "tops", collection: "Knitwear", price: 190, salePrice: null, badge: null,
-    colors: [COLORS.lilac], sizes: sizes([1, 3, 2, 2, 0]),
-    createdAt: "2026-10-01", sold: 75,
-  },
-  {
-    id: 6, slug: "silk-bias-cut-slip-skirt", name: "Silk Bias Cut Slip Skirt",
-    category: "skirts-trousers", collection: "Pure Silk", price: 125, salePrice: null, badge: "New",
-    colors: [COLORS.champagne, COLORS.lilac, COLORS.obsidian], sizes: sizes([2, 2, 2, 1, 1]),
-    createdAt: "2026-10-18", sold: 40,
-  },
-  {
-    id: 7, slug: "atelier-structured-shirt", name: "Atelier Structured Shirt",
-    category: "tops", collection: "Shirting", price: 98, salePrice: null, badge: null,
-    colors: [COLORS.ivory, COLORS.lilac], sizes: sizes([5, 5, 5, 4, 3]),
-    createdAt: "2026-07-14", sold: 180,
-  },
-  {
-    id: 8, slug: "draped-silk-chiffon-dress", name: "Draped Silk Chiffon Dress",
-    category: "dresses", collection: "Seasonal Capsule", price: 160, salePrice: 112, badge: "Sale",
-    colors: [COLORS.lilac, COLORS.taupe], sizes: sizes([1, 2, 0, 1, 0]),
-    createdAt: "2026-06-30", sold: 150,
-  },
-  {
-    id: 9, slug: "relaxed-double-breasted-blazer", name: "Relaxed Double-Breasted Blazer",
-    category: "outerwear", collection: "Relaxed Suiting", price: 195, salePrice: null, badge: "Atelier",
-    colors: [COLORS.olive, COLORS.obsidian], sizes: sizes([2, 3, 3, 2, 1]),
-    createdAt: "2026-09-05", sold: 55,
-  },
-  {
-    id: 10, slug: "high-neck-halter-dress", name: "High-Neck Halter Dress",
-    category: "dresses", collection: "Evening", price: 155, salePrice: null, badge: null,
-    colors: [COLORS.damson, COLORS.obsidian, COLORS.lilac], sizes: sizes([2, 3, 2, 2, 1]),
-    createdAt: "2026-08-21", sold: 88,
-  },
-  {
-    id: 11, slug: "refined-boatneck-knit", name: "Refined Boatneck Knit",
-    category: "tops", collection: "Knitwear", price: 92, salePrice: null, badge: "New",
-    colors: [COLORS.lilac, COLORS.obsidian], sizes: sizes([4, 4, 4, 3, 2]),
-    createdAt: "2026-10-20", sold: 30,
-  },
-  {
-    id: 12, slug: "fluid-wide-leg-trouser", name: "Fluid Wide-Leg Trouser",
-    category: "skirts-trousers", collection: "Tailoring", price: 140, salePrice: null, badge: null,
-    colors: [COLORS.damson, COLORS.ivory], sizes: sizes([3, 3, 3, 3, 2]),
-    createdAt: "2026-09-12", sold: 132,
-  },
-  {
-    id: 13, slug: "aura-linen-slip-dress", name: "Aura Linen Slip Dress",
-    category: "dresses", collection: "Pure Belgian Linen", price: 160, salePrice: null, badge: null,
-    colors: [COLORS.lilac, COLORS.obsidian], sizes: sizes([2, 4, 3, 2, 0]),
-    createdAt: "2026-10-05", sold: 102,
-  },
-  {
-    id: 14, slug: "sculpted-linen-midi-dress", name: "Sculpted Linen Midi Dress",
-    category: "dresses", collection: "Normandy Flax", price: 185, salePrice: null, badge: "New",
-    colors: [COLORS.ivory, COLORS.lilac], sizes: sizes([1, 3, 3, 1, 1]),
-    createdAt: "2026-10-22", sold: 22,
-  },
-  {
-    id: 15, slug: "linen-blend-wrap-jacket", name: "Linen Blend Wrap Jacket",
-    category: "outerwear", collection: "Breathable Weave", price: 176, salePrice: 135, badge: "Sale",
-    colors: [COLORS.olive, COLORS.ivory], sizes: sizes([0, 1, 2, 2, 1]),
-    createdAt: "2026-05-18", sold: 70,
-  },
-  {
-    id: 16, slug: "ribbed-cap-sleeve-corset-tee", name: "Ribbed Cap Sleeve Corset Tee",
-    category: "tops", collection: "Elevated Basics", price: 54, salePrice: null, badge: null,
-    colors: [COLORS.lilac, COLORS.obsidian, COLORS.ivory], sizes: sizes([6, 6, 5, 4, 3]),
-    createdAt: "2026-09-01", sold: 240,
-  },
-].map((product) => ({
-  image: null,
-  description:
-    "Cut from a fluid, tactile fabric with a quiet structure that holds its line. Finished with " +
-    "delicate contrast details and designed to move from day to evening.",
-  fabric: "Main: 100% natural fibre. Dry clean or gentle hand wash cold. Do not tumble dry.",
-  ...product,
+// PLACEHOLDER: stock per size until real stock comes from the inventory module.
+const PLACEHOLDER_STOCK = 5;
+
+// Measurements (inches) for each size, straight from the size guide sheet:
+//   height = shoulder to hem, bust = armpit to armpit (flat), sleeve = the sheet's "Hand" column,
+//   upperBody = shoulder to waist (frocks only).
+const DESIGNS = [
+  { design: 1, name: "Polo T-shirt – Rib", category: "tshirts", colors: [],
+    measurements: [{ size: "Free size", height: 19, bust: 15.5, sleeve: 8 }] },
+  { design: 2, name: "Knitted Top", category: "tops", colors: [],
+    measurements: [{ size: "Free size", height: 18, bust: 16, sleeve: 5 }] },
+  { design: 3, name: "Purple Long Sleeve Blouse", category: "blouses", colors: [COLORS.purple],
+    measurements: [
+      { size: "M", height: 22, bust: 18, sleeve: 21 },
+      { size: "L", height: 22, bust: 20, sleeve: 21 },
+      { size: "XL", height: 22, bust: 21, sleeve: 22 },
+    ] },
+  { design: 4, name: "Heart T-shirt", category: "tshirts", colors: [],
+    measurements: [{ size: "Free size", height: 23, bust: 20, sleeve: 7 }] },
+  { design: 5, name: "White Top", category: "tops", colors: [COLORS.white],
+    measurements: [{ size: "Free size", height: 20, bust: 18.5, sleeve: 5 }] },
+  { design: 6, name: "Floral Oversized Top", category: "blouses", colors: [],
+    measurements: [{ size: "Free size", height: 26, bust: 23, sleeve: 17 }] },
+  { design: 7, name: "White Floral Frock", category: "dresses", colors: [COLORS.white],
+    measurements: [
+      { size: "L", height: 36, bust: 16, sleeve: 10, upperBody: 12.5 },
+      { size: "XL", height: 36, bust: 17, sleeve: 10, upperBody: 13 },
+      { size: "2XL", height: 36, bust: 18, sleeve: 10.5, upperBody: 13.5 },
+    ] },
+  { design: 8, name: "Green Blue Oversized Blouse", category: "blouses", colors: [COLORS.greenBlue],
+    measurements: [{ size: "Free size", height: 23, bust: 20, sleeve: 22 }] },
+  { design: 9, name: "Leopard Top", category: "tops", colors: [COLORS.leopard], badge: "New",
+    image: "/images/products/leopard-top.jpg",
+    measurements: [{ size: "M", height: 19, bust: 18, sleeve: 19 }] },
+  { design: 10, name: "White Butterfly Lace Top", category: "tops", colors: [COLORS.white], badge: "New",
+    image: "/images/products/white-butterfly-lace-top.jpg",
+    measurements: [
+      { size: "Free size", height: 16, bust: 18.5, sleeve: 25 },
+      { size: "L", height: 19, bust: 19, sleeve: 19 },
+      { size: "XL", height: 20, bust: 20, sleeve: 19 },
+      { size: "2XL", height: 21, bust: 21, sleeve: 20 },
+    ] },
+  { design: 11, name: "Bow Oversized Blouse", category: "blouses", colors: [],
+    measurements: [
+      { size: "L", height: 23, bust: 20, sleeve: 15 },
+      { size: "XL", height: 23.5, bust: 21.5, sleeve: 15 },
+      { size: "2XL", height: 24, bust: 23, sleeve: 15 },
+    ] },
+  { design: 12, name: "Pooh T-shirt", category: "tshirts", colors: [],
+    measurements: [{ size: "Free size", height: 26, bust: 22, sleeve: 9 }] },
+  { design: 13, name: "Dog Paw T-shirt", category: "tshirts", colors: [],
+    measurements: [{ size: "Free size", height: 27, bust: 22, sleeve: 9.5 }] },
+  { design: 14, name: "Puppy T-shirt", category: "tshirts", colors: [],
+    measurements: [{ size: "Free size", height: 26, bust: 21, sleeve: 8 }] },
+  { design: 15, name: "Black Butterfly Top", category: "tops", colors: [COLORS.black],
+    measurements: [{ size: "Free size", height: 23, bust: 16, sleeve: 6 }] },
+  { design: 16, name: "Check Top", category: "tops", colors: [],
+    measurements: [
+      { size: "M", height: 19, bust: 14.5, sleeve: 3.5 },
+      { size: "L", height: 19, bust: 15.5, sleeve: 3.5 },
+      { size: "XL", height: 19, bust: 17, sleeve: 3.5 },
+    ] },
+  { design: 17, name: "Lace Top", category: "tops", colors: [],
+    measurements: [{ size: "Free size", height: 17, bust: 16, sleeve: 10 }] },
+];
+
+const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const singular = { tshirts: "T-shirt", tops: "Top", blouses: "Blouse", dresses: "Frock" };
+
+// ids start at 101 so bags/wishlists saved with the old example products (ids 1–16) don't match.
+export const PRODUCTS = DESIGNS.map((d) => ({
+  id: 100 + d.design,
+  design: d.design,
+  slug: slugify(d.name),
+  name: d.name,
+  category: d.category,
+  collection: singular[d.category],
+  price: PRICES[d.design],
+  salePrice: null,
+  badge: d.badge ?? null,
+  colors: d.colors,
+  image: d.image ?? null,
+  sizes: d.measurements.map((m) => ({ size: m.size, stock: PLACEHOLDER_STOCK })),
+  sizeGuide: d.measurements,
+  createdAt: "2026-12-01",
+  sold: 0,
+  description: "An H&A design, made in small batches. See the size guide for this piece's exact measurements.",
+  fabric: "Gentle hand wash cold. Do not tumble dry.",
 }));
 
-export const PRICE_RANGE = { min: 0, max: 250 };
+export const PRICE_RANGE = { min: 0, max: 25000 };
 
 const categoryLabel = (slug) => CATEGORIES.find((c) => c.slug === slug)?.label ?? slug;
-const effectivePrice = (p) => p.salePrice ?? p.price;
+const effectivePrice = (p) => p.salePrice ?? p.price ?? 0;
 const totalStock = (p) => p.sizes.reduce((sum, s) => sum + s.stock, 0);
 
 export function toListItem(product) {
@@ -143,7 +131,7 @@ export function toListItem(product) {
 }
 
 const SORTERS = {
-  newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+  newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.design - a.design,
   price_asc: (a, b) => effectivePrice(a) - effectivePrice(b),
   price_desc: (a, b) => effectivePrice(b) - effectivePrice(a),
   bestselling: (a, b) => b.sold - a.sold,
@@ -171,8 +159,9 @@ export function queryProducts({
     list = list.filter((p) => p.sizes.some((s) => sizeFilter.includes(s.size) && s.stock > 0));
   }
   if (colors.length) list = list.filter((p) => p.colors.some((c) => colors.includes(c.name)));
-  if (minPrice != null) list = list.filter((p) => effectivePrice(p) >= minPrice);
-  if (maxPrice != null) list = list.filter((p) => effectivePrice(p) <= maxPrice);
+  // Products without a price yet are kept when filtering by price.
+  if (minPrice != null) list = list.filter((p) => p.price == null || effectivePrice(p) >= minPrice);
+  if (maxPrice != null) list = list.filter((p) => p.price == null || effectivePrice(p) <= maxPrice);
   if (inStock) list = list.filter((p) => p.inStock);
 
   if (collection !== "bestsellers") list = [...list].sort(SORTERS[sort] ?? SORTERS.newest);
