@@ -18,7 +18,7 @@ export function getProducts(params = {}) {
   return apiClient.get("/catalogue/products", params);
 }
 
-// returns: product with images[{ url, altText }], sizes[{ size, stock }], colors[], related[]
+// returns: product with sizes[{ size, stock }], colors[], related[]
 export async function getProduct(slug) {
   if (USE_MOCKS) {
     const product = findProduct(slug);
@@ -28,7 +28,7 @@ export async function getProduct(slug) {
   return apiClient.get(`/catalogue/products/${slug}`);
 }
 
-// returns: [{ slug, label, note, count, image }]
+// returns: [{ slug, label, note, count }]
 export function getCategories() {
   if (USE_MOCKS) return mockResponse(categoriesWithCounts());
   return apiClient.get("/catalogue/categories");

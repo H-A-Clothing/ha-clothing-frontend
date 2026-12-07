@@ -1,14 +1,13 @@
 // Shared display formatters.
 import { CURRENCY } from "./constants";
 
-// Sri Lankan style: "LKR 14,500", or "LKR 14,500.50" when there are cents.
-const wholeFormatter = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 });
-const centsFormatter = new Intl.NumberFormat("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const priceFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: CURRENCY,
+});
 
 export function formatPrice(amount) {
-  const value = Number(amount) || 0;
-  const formatter = Number.isInteger(value) ? wholeFormatter : centsFormatter;
-  return `${CURRENCY} ${formatter.format(value)}`;
+  return priceFormatter.format(Number(amount) || 0);
 }
 
 export function formatDate(value) {

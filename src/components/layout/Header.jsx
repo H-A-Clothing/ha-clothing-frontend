@@ -6,17 +6,16 @@ import { useWishlist } from "../../context/WishlistContext";
 
 const NAV_LINKS = [
   { to: "/new-arrivals", label: "New Arrivals" },
-  { to: "/shop/t-shirts", label: "T-shirts" },
-  { to: "/shop/tops", label: "Tops" },
-  { to: "/shop/blouses", label: "Blouses" },
   { to: "/shop/dresses", label: "Dresses" },
+  { to: "/shop/tops", label: "Tops" },
+  { to: "/shop/skirts-trousers", label: "Skirts & Trousers" },
   { to: "/sale", label: "Sale" },
 ];
 
 export function AnnouncementBar() {
   return (
     <div className="announcement">
-      Complimentary courier delivery on orders over LKR 15,000 · Spring capsule now live
+      Complimentary courier delivery on orders over $150 · Spring capsule now live
     </div>
   );
 }
@@ -24,8 +23,8 @@ export function AnnouncementBar() {
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="H&A Clothing home">
-      {/* Header shows the lettering only; the full logo with the hanger is in the footer. */}
-      <img className="logo__img" src="/brand/ha-wordmark.png" alt="H&A Clothing" />
+      <span className="logo__mark">H&amp;A</span>
+      <span className="logo__sub">Clothing</span>
     </Link>
   );
 }
