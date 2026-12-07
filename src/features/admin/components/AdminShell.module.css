@@ -24,6 +24,10 @@
   padding: clamp(1.5rem, 4vw, 2.625rem) var(--gutter);
 }
 
+.contentProductAdmin {
+  padding: 0;
+}
+
 @media (max-width: 44rem) {
   .shell {
     flex-direction: column;
