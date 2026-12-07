@@ -180,6 +180,6 @@ export default function ProductCostsPage() {
       </div>
       <p className="product-cost-data-note">Figures are calculated from recorded sales for the selected period. Cost revision history is not available from the current API.</p>
     </aside>}
-    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
+    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management</span></footer>
   </main>;
 }

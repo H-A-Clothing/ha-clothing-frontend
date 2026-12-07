@@ -268,6 +268,6 @@ export default function ReportsPage() {
     {activeTab === "profit-loss" && <ProfitLossReport data={reportData} loading={loading} error={error} periodLabel={periodLabel}/>}
     {activeTab === "sales" && <SalesReport data={reportData} loading={loading} error={error} periodLabel={periodLabel}/>}
     {activeTab === "profitability" && <ProductProfitabilityReport data={reportData} loading={loading} error={error} periodLabel={periodLabel} view={view} onViewChange={(nextView) => { setView(nextView); setPage(1); }} search={search} onSearchChange={(value) => { setSearch(value); setPage(1); }} page={page} onPageChange={setPage}/>}
-    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
+    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management</span></footer>
   </main>;
 }

@@ -50,7 +50,7 @@
 @media (max-width: 600px) { .expense-sidebar { position: static; width: 55px; min-width: 55px; }.expense-brand { justify-content: center; height: 59px; padding: 0; }.expense-brand > div:last-child, .expense-nav-label, .expense-nav-item span, .expense-ledger { display: none; }.expense-nav { gap: 8px; padding: 12px 6px; }.expense-nav-item { justify-content: center; padding: 0; }.expense-workspace { width: calc(100% - 55px); margin-left: 0; }.expense-topbar { height: 59px; gap: 6px; padding: 0 9px; }.top-chip { padding: 4px; font-size: 6px; }.top-divider, .currency-chip, .top-cycle { display: none; }.top-user { gap: 5px; margin-left: auto; }.top-user strong { font-size: 8px; }.expense-content { padding: 20px 13px; }.expense-page-heading { align-items: flex-start; flex-direction: column; gap: 11px; }.expense-page-heading h1 { font-size: 29px; }.expense-heading-actions { width: 100%; }.expense-heading-actions > * { flex: 1; }.expense-filters { padding: 10px; }.filter-group { flex-wrap: wrap; }.category-row { align-items: flex-start; flex-wrap: wrap; }.category-row .filter-label { width: 100%; }.expense-total { gap: 8px; padding: 10px; }.total-value { font-size: 18px; }.total-voided { font-size: 6px; text-align: right; }.journal-heading { flex-wrap: wrap; gap: 5px; padding: 8px; }.journal-search { margin-left: auto; }.journal-search input { width: 100px; }.updated-label { width: 100%; margin-left: 0; }.expense-footer { gap: 8px; flex-direction: column; }.expense-modal-inner { padding: 22px 20px 24px; } }
 @media (max-width: 380px) { .form-grid { grid-template-columns: 1fr; }.field-full { grid-column: auto; }.expense-modal-inner { padding-right: 17px; padding-left: 17px; }.status-filter { gap: 3px; }.status-chip { min-width: 37px; padding: 0 5px; } }
 
-/* Member 7 visual refinement: shared type scale, readable controls, and calmer interaction states. */
+/* Shared type scale, readable controls, and calmer interaction states. */
 .finance-app { font-family: var(--font-sans); font-size: var(--type-sm); line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .expense-brand strong, .expense-logo, .user-avatar, .expense-page-heading h1, .total-value, .journal-heading h2, .expense-amount, .modal-heading h2, .amount-input span, .amount-input input { font-family: var(--font-serif); }
 .expense-brand strong, .journal-heading h2, .modal-heading h2 { font-weight: 400; }
@@ -208,7 +208,7 @@
   font-family: var(--font-serif);
 }
 
-/* Member 7 readability and navigation scale. */
+/* Readability and navigation scale. */
 .expense-sidebar { width: 248px; }
 .expense-workspace { width: calc(100% - 248px); margin-left: 248px; }
 .expense-brand { gap: 14px; padding-right: 22px; padding-left: 28px; }

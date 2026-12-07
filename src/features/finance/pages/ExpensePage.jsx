@@ -122,6 +122,6 @@ export default function ExpensePage() {
       </tr>)}</tbody></table>{loading && <div className="expense-empty">Loading expenses…</div>}{!loading && !error && !result.data.length && <div className="expense-empty">No expenses match this period and filters.</div>}</div>
       <div className="journal-footer"><span>Showing {result.data.length} of {result.meta.total || 0} expense records</span><span>Amounts in Sri Lankan rupees (LKR)</span></div>
     </section>
-    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
+    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management</span></footer>
   </div>;
 }
