@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { listCategories, listProducts, updateProduct } from "../../../api/products";
+import { deleteProduct as deleteProductRequest, listCategories, listProducts, updateProduct } from "../../../api/products";
 import { errorMessage, formatMoney } from "../utils";
 
 const PAGE_SIZE = 10;
@@ -16,6 +16,8 @@ export default function ProductsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     listCategories()
@@ -41,6 +43,7 @@ export default function ProductsPage() {
   }, [page, filters, reloadKey]);
 
   const applyFilter = (name, value) => {
+    setConfirmingDeleteId(null);
     setFilters((previous) => ({ ...previous, [name]: value }));
     setPage(1);
   };
@@ -50,6 +53,7 @@ export default function ProductsPage() {
     const makeActive = !product.is_active;
     setError("");
     setNotice("");
+    setConfirmingDeleteId(null);
     try {
       await updateProduct(id, { is_active: makeActive });
       setNotice(`${name} ${makeActive ? "is now on sale in the shop" : "has been hidden from the shop"}.`);
@@ -59,6 +63,24 @@ export default function ProductsPage() {
     }
   };
 
+  const removeProduct = async (product) => {
+    setError("");
+    setNotice("");
+    setDeletingId(product.id);
+    try {
+      await deleteProductRequest(product.id);
+      setConfirmingDeleteId(null);
+      setNotice(`${product.name} was removed from the catalogue. Order, review, and stock history was preserved.`);
+      if (products.length === 1 && page > 1) setPage((current) => current - 1);
+      else setReloadKey((key) => key + 1);
+    } catch (requestError) {
+      setError(errorMessage(requestError, "Could not delete this product."));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const productPendingDeletion = products.find((product) => product.id === confirmingDeleteId);
   const pageCount = Math.max(1, Math.ceil(meta.total / meta.limit));
 
   return (
@@ -71,11 +93,16 @@ export default function ProductsPage() {
           </h1>
           <p>Add new pieces, update prices and photos, and switch products on or off.</p>
         </div>
-        <Link to="/admin/products/new" className="pa-button pa-button--primary">+ Add product</Link>
+        <Link to="new" className="pa-button pa-button--primary">+ Add product</Link>
       </div>
 
       {error && <p className="pa-alert pa-alert--error" role="alert">{error}</p>}
       {notice && <p className="pa-alert pa-alert--success" role="status">{notice}</p>}
+      {productPendingDeletion && (
+        <p className="pa-alert pa-alert--info" role="status">
+          Confirm deleting {productPendingDeletion.name}? It will be removed from the catalogue, while order, review, and stock history is kept.
+        </p>
+      )}
 
       <div className="pa-card">
         <div className="pa-toolbar">
@@ -154,10 +181,45 @@ export default function ProductsPage() {
                     </span>
                   </td>
                   <td className="pa-actions">
-                    <Link to={`/admin/products/${product.id}/edit`} className="pa-button pa-button--small">Edit</Link>
-                    <button type="button" className="pa-button pa-button--small" onClick={() => toggleActive(product)}>
-                      {product.is_active ? "Hide" : "Show"}
-                    </button>
+                    <Link to={`${product.id}/edit`} className="pa-button pa-button--small">Edit</Link>
+                    {confirmingDeleteId === product.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="pa-button pa-button--small pa-button--danger"
+                          onClick={() => removeProduct(product)}
+                          disabled={deletingId === product.id}
+                        >
+                          {deletingId === product.id ? "Deleting…" : "Confirm delete"}
+                        </button>
+                        <button
+                          type="button"
+                          className="pa-button pa-button--small"
+                          onClick={() => setConfirmingDeleteId(null)}
+                          disabled={deletingId === product.id}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" className="pa-button pa-button--small" onClick={() => toggleActive(product)}>
+                          {product.is_active ? "Hide" : "Show"}
+                        </button>
+                        <button
+                          type="button"
+                          className="pa-button pa-button--small pa-button--delete"
+                          onClick={() => {
+                            setError("");
+                            setNotice("");
+                            setConfirmingDeleteId(product.id);
+                          }}
+                          aria-label={`Delete ${product.name}`}
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -168,9 +230,29 @@ export default function ProductsPage() {
         </div>
 
         <div className="pa-pagination">
-          <button type="button" className="pa-button pa-button--small" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+          <button
+            type="button"
+            className="pa-button pa-button--small"
+            disabled={page <= 1}
+            onClick={() => {
+              setConfirmingDeleteId(null);
+              setPage(page - 1);
+            }}
+          >
+            Previous
+          </button>
           <span>Page {meta.page} of {pageCount}</span>
-          <button type="button" className="pa-button pa-button--small" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>Next</button>
+          <button
+            type="button"
+            className="pa-button pa-button--small"
+            disabled={page >= pageCount}
+            onClick={() => {
+              setConfirmingDeleteId(null);
+              setPage(page + 1);
+            }}
+          >
+            Next
+          </button>
         </div>
       </div>
     </section>

@@ -154,6 +154,7 @@
 .pa-alert { margin-bottom: 16px; padding: 10px 14px; border: 1px solid; font-size: 13px; }
 .pa-alert--error { border-color: #f0c9cd; background: #fdf2f3; color: var(--color-danger); }
 .pa-alert--success { border-color: #cfebdd; background: #f0faf4; color: #266848; }
+.pa-alert--info { border-color: var(--color-border); background: var(--color-bg-soft); color: var(--color-ink); }
 
 @media (max-width: 960px) {
   .pa-grid { grid-template-columns: 1fr; }
@@ -203,6 +204,8 @@
 .pa-photo figcaption { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
 .pa-button--danger { border-color: var(--color-danger); background: var(--color-danger); color: #fff; }
 .pa-button--danger:hover { background: #a82833; border-color: #a82833; }
+.pa-button--delete { border-color: #f0c9cd; color: var(--color-danger); }
+.pa-button--delete:hover { border-color: var(--color-danger); background: #fdf2f3; }
 .pa-field input[type="file"] { padding: 6px; background: #fff; }
 
 @media (max-width: 700px) {

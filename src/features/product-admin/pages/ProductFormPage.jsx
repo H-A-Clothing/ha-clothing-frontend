@@ -141,7 +141,7 @@ export default function ProductFormPage() {
         setNotice("Product saved.");
       } else {
         const response = await createProduct(payload);
-        navigate(`/admin/products/${response.data.id}/edit`, {
+        navigate(`../${response.data.id}/edit`, {
           state: { notice: "Product created. Now add its sizes, colours and photos below." },
         });
       }
@@ -208,7 +208,7 @@ export default function ProductFormPage() {
       <div className="pa-heading">
         <div>
           <div className="pa-eyebrow">
-            <Link to="/admin/products">← All products</Link>
+            <Link to="..">← All products</Link>
           </div>
           <h1>
             {productId ? "Edit" : "Add"} <em>Product</em>
@@ -278,7 +278,7 @@ export default function ProductFormPage() {
                 </label>
               </div>
               <div className="pa-form-actions">
-                <Link to="/admin/products" className="pa-button">Back</Link>
+                <Link to=".." className="pa-button">Back</Link>
                 <button type="submit" className="pa-button pa-button--primary" disabled={saving}>
                   {saving ? "Saving…" : productId ? "Save changes" : "Create product"}
                 </button>
@@ -347,7 +347,7 @@ export default function ProductFormPage() {
                 <div className="pa-field">
                   <span>Add colours</span>
                   {colors.length === 0 ? (
-                    <p className="pa-hint">No colours yet. <Link to="/admin/products/colors">Add a colour first.</Link></p>
+                    <p className="pa-hint">No colours yet. <Link to="../../colors">Add a colour first.</Link></p>
                   ) : (
                     <div className="pa-chips" role="group" aria-label="Colours">
                       {colors.map((color) => (

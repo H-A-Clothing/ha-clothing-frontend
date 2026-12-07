@@ -16,6 +16,7 @@ export const listProducts = (params) => apiClient.get("/admin/products", params)
 export const getProduct = (id) => apiClient.get(`/admin/products/${id}`);
 export const createProduct = (body) => apiClient.post("/admin/products", body);
 export const updateProduct = (id, body) => apiClient.patch(`/admin/products/${id}`, body);
+export const deleteProduct = (id) => apiClient.delete(`/admin/products/${id}`);
 
 // Variants (size + colour)
 export const listVariants = (productId) => apiClient.get(`/admin/products/${productId}/variants`);

@@ -15,10 +15,40 @@ import AllOrders from "../features/admin/orders/AllOrders";
 import OrderDetails from "../features/admin/orders/OrderDetails";
 import { adminModules } from "../features/admin/adminModules";
 import ProtectedRoute from "./ProtectedRoute";
+import { Navigate, useParams } from "react-router-dom";
+import "../features/product-admin/product-admin.css";
+import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
+import ColorsPage from "../features/product-admin/pages/ColorsPage";
+import ProductsPage from "../features/product-admin/pages/ProductsPage";
+import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
+
+function LegacyProductEditRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/admin/products-promotions/products/${id}/edit`} replace />;
+}
+
+const productAdminPages = [
+  {
+    path: "products-promotions",
+    children: [
+      { index: true, element: <Navigate to="products" replace /> },
+      {
+        path: "products",
+        children: [
+          { index: true, element: <ProductsPage /> },
+          { path: "new", element: <ProductFormPage /> },
+          { path: ":id/edit", element: <ProductFormPage /> },
+        ],
+      },
+      { path: "categories", element: <CategoriesPage /> },
+      { path: "colors", element: <ColorsPage /> },
+    ],
+  },
+];
 
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
-  ...adminModules.filter(({ path }) => path && path !== "orders").map(({ path, label, summary }) => ({
+  ...adminModules.filter(({ path, children }) => path && path !== "orders" && !children).map(({ path, label, summary }) => ({
     path,
     element: <AdminModulePage label={label} summary={summary} />,
   })),
@@ -31,19 +61,12 @@ const orderPages = [{
     { path: ":id", element: <OrderDetails /> },
   ],
 }];
-// M4 – product administration and promotions
-import { Navigate } from "react-router-dom";
-import ProductAdminLayout from "../components/layout/ProductAdminLayout";
-import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
-import ColorsPage from "../features/product-admin/pages/ColorsPage";
-import ProductsPage from "../features/product-admin/pages/ProductsPage";
-import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 
 export const adminRoutes = [
   ...(import.meta.env.DEV ? [{
     path: "/admin/dashboard",
     lazy: () => import("../features/admin/components/AdminDashboardPreview"),
-    children: [...adminPages, ...orderPages],
+    children: [...adminPages, ...orderPages, ...productAdminPages],
   }] : []),
   {
     path: "/admin",
@@ -51,8 +74,18 @@ export const adminRoutes = [
     children: [
       {
         element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
-        children: [...adminPages, ...orderPages],
+        children: [...adminPages, ...orderPages, ...productAdminPages],
       },
+    ],
+  },
+  {
+    path: "/admin/products",
+    children: [
+      { index: true, element: <Navigate to="/admin/products-promotions/products" replace /> },
+      { path: "new", element: <Navigate to="/admin/products-promotions/products/new" replace /> },
+      { path: ":id/edit", element: <LegacyProductEditRedirect /> },
+      { path: "categories", element: <Navigate to="/admin/products-promotions/categories" replace /> },
+      { path: "colors", element: <Navigate to="/admin/products-promotions/colors" replace /> },
     ],
   },
   {
@@ -71,18 +104,5 @@ export const adminRoutes = [
       { path: "settings", element: <FinanceSection title="Settings" /> },
     ],
 
-  },
-
-    // M4 – product administration and promotions
-  {
-    path: "/admin/products",
-    element: <ProductAdminLayout />,
-        children: [
-      { index: true, element: <ProductsPage /> },
-      { path: "new", element: <ProductFormPage /> },
-      { path: ":id/edit", element: <ProductFormPage /> },
-      { path: "categories", element: <CategoriesPage /> },
-      { path: "colors", element: <ColorsPage /> },
-    ],
   },
 ];
