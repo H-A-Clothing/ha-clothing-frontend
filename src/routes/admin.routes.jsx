@@ -1,4 +1,4 @@
-// Admin console and finance routes.
+﻿// Admin console and finance routes.
 import ExpensePage from "../features/finance/pages/ExpensePage";
 import ExpenseEditorPage from "../features/finance/pages/ExpenseEditorPage";
 import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
@@ -11,6 +11,7 @@ import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
 import AdminModulePage from "../features/admin/pages/AdminModulePage";
+import CustomerInquiriesPage from "../features/admin/pages/CustomerInquiriesPage";
 import AllOrders from "../features/admin/orders/AllOrders";
 import OrderDetails from "../features/admin/orders/OrderDetails";
 import { adminModules } from "../features/admin/adminModules";
@@ -48,10 +49,13 @@ const productAdminPages = [
 
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
-  ...adminModules.filter(({ path, children }) => path && path !== "orders" && !children).map(({ path, label, summary }) => ({
-    path,
-    element: <AdminModulePage label={label} summary={summary} />,
-  })),
+  ...adminModules
+    .filter(({ path, children }) => path && path !== "orders" && path !== "inquiries" && !children)
+    .map(({ path, label, summary }) => ({
+      path,
+      element: <AdminModulePage label={label} summary={summary} />,
+    })),
+  { path: "inquiries", element: <CustomerInquiriesPage /> },
 ];
 
 const orderPages = [{
@@ -103,6 +107,5 @@ export const adminRoutes = [
       { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
       { path: "settings", element: <FinanceSection title="Settings" /> },
     ],
-
   },
 ];
