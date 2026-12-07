@@ -31,6 +31,13 @@ const orderPages = [{
     { path: ":id", element: <OrderDetails /> },
   ],
 }];
+// M4 – product administration and promotions
+import { Navigate } from "react-router-dom";
+import ProductAdminLayout from "../components/layout/ProductAdminLayout";
+import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
+import ColorsPage from "../features/product-admin/pages/ColorsPage";
+import ProductsPage from "../features/product-admin/pages/ProductsPage";
+import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 
 export const adminRoutes = [
   ...(import.meta.env.DEV ? [{
@@ -62,6 +69,20 @@ export const adminRoutes = [
       { path: "reports", element: <ReportsPage /> },
       { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
       { path: "settings", element: <FinanceSection title="Settings" /> },
+    ],
+
+  },
+
+    // M4 – product administration and promotions
+  {
+    path: "/admin/products",
+    element: <ProductAdminLayout />,
+        children: [
+      { index: true, element: <ProductsPage /> },
+      { path: "new", element: <ProductFormPage /> },
+      { path: ":id/edit", element: <ProductFormPage /> },
+      { path: "categories", element: <CategoriesPage /> },
+      { path: "colors", element: <ColorsPage /> },
     ],
   },
 ];
