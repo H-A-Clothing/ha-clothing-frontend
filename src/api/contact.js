@@ -1,7 +1,9 @@
 ﻿import { apiClient, mockResponse } from "./client";
 import { USE_MOCKS } from "../utils/constants";
 
-let MOCK_INQUIRIES = [
+const STORAGE_KEY = "ha_mock_contact_inquiries";
+
+const DEFAULT_INQUIRIES = [
   {
     id: 1,
     referenceCode: "HA-100001",
@@ -30,9 +32,29 @@ let MOCK_INQUIRIES = [
   },
 ];
 
+function readMockStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    /* ignore storage errors */
+  }
+  return [...DEFAULT_INQUIRIES];
+}
+
+function writeMockStore(items) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    /* ignore storage errors */
+  }
+}
+
 export function submitContactInquiry(payload) {
   if (USE_MOCKS) {
-    const nextId = MOCK_INQUIRIES.length + 1;
+    const current = readMockStore();
+    const maxId = current.reduce((max, item) => Math.max(max, item.id), 0);
+    const nextId = maxId + 1;
     const item = {
       id: nextId,
       referenceCode: `HA-${100000 + nextId}`,
@@ -42,7 +64,7 @@ export function submitContactInquiry(payload) {
       repliedAt: null,
       createdAt: new Date().toISOString(),
     };
-    MOCK_INQUIRIES = [item, ...MOCK_INQUIRIES];
+    writeMockStore([item, ...current]);
     return mockResponse({ inquiry: item });
   }
   return apiClient.post("/contact", payload);
@@ -50,10 +72,11 @@ export function submitContactInquiry(payload) {
 
 export function listContactInquiries(params = {}) {
   if (USE_MOCKS) {
+    const current = readMockStore();
     const items =
       params.status && params.status !== "all"
-        ? MOCK_INQUIRIES.filter((i) => i.status === params.status)
-        : MOCK_INQUIRIES;
+        ? current.filter((i) => i.status === params.status)
+        : current;
     return mockResponse({ items, total: items.length });
   }
   return apiClient.get("/contact", params);
@@ -61,17 +84,18 @@ export function listContactInquiries(params = {}) {
 
 export function updateContactInquiryStatus(id, status) {
   if (USE_MOCKS) {
-    MOCK_INQUIRIES = MOCK_INQUIRIES.map((item) =>
+    const updatedList = readMockStore().map((item) =>
       item.id === id ? { ...item, status } : item
     );
-    return mockResponse({ inquiry: MOCK_INQUIRIES.find((i) => i.id === id) });
+    writeMockStore(updatedList);
+    return mockResponse({ inquiry: updatedList.find((i) => i.id === id) });
   }
   return apiClient.patch(`/contact/${id}`, { status });
 }
 
 export function replyToContactInquiry(id, replyMessage) {
   if (USE_MOCKS) {
-    MOCK_INQUIRIES = MOCK_INQUIRIES.map((item) =>
+    const updatedList = readMockStore().map((item) =>
       item.id === id
         ? {
             ...item,
@@ -81,7 +105,8 @@ export function replyToContactInquiry(id, replyMessage) {
           }
         : item
     );
-    return mockResponse({ inquiry: MOCK_INQUIRIES.find((i) => i.id === id) });
+    writeMockStore(updatedList);
+    return mockResponse({ inquiry: updatedList.find((i) => i.id === id) });
   }
   return apiClient.post(`/contact/${id}/reply`, { replyMessage });
 }
