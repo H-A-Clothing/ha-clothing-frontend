@@ -12,10 +12,10 @@ export const COLORS = {
 };
 
 export const CATEGORIES = [
-  { slug: "t-shirts", label: "T-shirts", note: "Easy everyday tees" },
-  { slug: "tops", label: "Tops", note: "Signature tops" },
-  { slug: "blouses", label: "Blouses", note: "Relaxed and oversized blouses" },
-  { slug: "dresses", label: "Dresses & Frocks", note: "Fluid silhouettes" },
+  { slug: "t-shirts", label: "T-shirts", note: "Easy everyday tees", image: "/products/puppy-t-shirt-1.jpg" },
+  { slug: "tops", label: "Tops", note: "Signature tops", image: "/products/black-butterfly-top-1.jpg" },
+  { slug: "blouses", label: "Blouses", note: "Relaxed and oversized blouses", image: "/products/purple-long-sleeve-blouse-1.jpg" },
+  { slug: "dresses", label: "Dresses & Frocks", note: "Fluid silhouettes", image: "/products/white-floral-frock-1.jpg" },
 ];
 
 // Prices in LKR, by design number. null = price not set yet (the shop shows "Price coming soon"
@@ -95,25 +95,37 @@ const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace
 const singular = { "t-shirts": "T-shirt", tops: "Top", blouses: "Blouse", dresses: "Frock" };
 
 // ids start at 101 so bags/wishlists saved with the old example products (ids 1–16) don't match.
-export const PRODUCTS = DESIGNS.map((d) => ({
-  id: 100 + d.design,
-  design: d.design,
-  slug: slugify(d.name),
-  name: d.name,
-  category: d.category,
-  collection: singular[d.category],
-  price: PRICES[d.design],
-  salePrice: null,
-  badge: d.badge ?? null,
-  colors: d.colors,
-  image: d.image ?? null,
-  sizes: d.measurements.map((m) => ({ size: m.size, stock: PLACEHOLDER_STOCK })),
-  sizeGuide: d.measurements,
-  createdAt: "2026-12-01",
-  sold: 0,
-  description: "An H&A design, made in small batches. See the size guide for this piece's exact measurements.",
-  fabric: "Gentle hand wash cold. Do not tumble dry.",
-}));
+export const PRODUCTS = DESIGNS.map((d) => {
+  const slug = slugify(d.name);
+  const image = d.image ?? `/products/${slug}-1.jpg`;
+  const images = [
+    { url: image, altText: `${d.name} front view` },
+    ...(slug === "green-blue-oversized-blouse"
+      ? []
+      : [{ url: `/products/${slug}-2.jpg`, altText: `${d.name} back view` }]),
+  ];
+
+  return {
+    id: 100 + d.design,
+    design: d.design,
+    slug,
+    name: d.name,
+    category: d.category,
+    collection: singular[d.category],
+    price: PRICES[d.design],
+    salePrice: null,
+    badge: d.badge ?? null,
+    colors: d.colors,
+    image,
+    images,
+    sizes: d.measurements.map((m) => ({ size: m.size, stock: PLACEHOLDER_STOCK })),
+    sizeGuide: d.measurements,
+    createdAt: "2026-12-01",
+    sold: 0,
+    description: "An H&A design, made in small batches. See the size guide for this piece's exact measurements.",
+    fabric: "Gentle hand wash cold. Do not tumble dry.",
+  };
+});
 
 export const PRICE_RANGE = { min: 0, max: 25000 };
 

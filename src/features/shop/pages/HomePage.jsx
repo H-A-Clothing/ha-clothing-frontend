@@ -56,7 +56,16 @@ export default function HomePage() {
           <div className="category-grid">
             {categories.map((category) => (
               <Link key={category.slug} to={`/shop/${category.slug}`} className="category-card">
-                <div className="category-card__media" />
+                <div className="category-card__media">
+                  {category.image && (
+                    <img
+                      className="category-card__image"
+                      src={category.image}
+                      alt={`${category.label} collection`}
+                      loading="lazy"
+                    />
+                  )}
+                </div>
                 <div className="category-card__body">
                   <div>
                     <h3>{category.label}</h3>
