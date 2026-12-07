@@ -1,5 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
+import { submitContactInquiry } from "../../../api/contact.js";
 import { STORE_INFO } from "../storefrontContent.js";
 import "../storefront.css";
 
@@ -14,16 +15,18 @@ const INITIAL_FORM = {
 export default function ContactPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState("");
-  const [submittedRef, setSubmittedRef] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedInquiry, setSubmittedInquiry] = useState(null);
 
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setSubmittedInquiry(null);
 
     if (!form.fullName.trim()) {
       setError("Please enter your full name.");
@@ -38,9 +41,22 @@ export default function ContactPage() {
       return;
     }
 
-    const refCode = `HA-${Math.floor(100000 + Math.random() * 900000)}`;
-    setSubmittedRef(refCode);
-    setForm(INITIAL_FORM);
+    setSubmitting(true);
+    try {
+      const response = await submitContactInquiry({
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        topic: form.topic,
+        orderNumber: form.orderNumber.trim() || null,
+        message: form.message.trim(),
+      });
+      setSubmittedInquiry(response.inquiry);
+      setForm(INITIAL_FORM);
+    } catch (err) {
+      setError(err.message || "Unable to submit your inquiry right now. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -64,12 +80,14 @@ export default function ContactPage() {
               We respond to all email inquiries within one business day.
             </p>
 
-            {submittedRef && (
+            {submittedInquiry && (
               <div className="sf-alert-success" role="status">
-                <strong>Thank you — your message has been received.</strong>
+                <strong>
+                  Thank you, {submittedInquiry.fullName} — your message has been saved.
+                </strong>
                 <br />
-                Reference ID: <code>{submittedRef}</code>. Our team will reply
-                to your email shortly.
+                Reference ID: <code>{submittedInquiry.referenceCode}</code>. Our
+                team will reply to <strong>{submittedInquiry.email}</strong> shortly.
               </div>
             )}
 
@@ -122,18 +140,10 @@ export default function ContactPage() {
                     value={form.topic}
                     onChange={handleChange}
                   >
-                    <option value="Order & Delivery">
-                      Order &amp; Delivery
-                    </option>
-                    <option value="Size & Fit Advice">
-                      Size &amp; Fit Advice
-                    </option>
-                    <option value="Returns & Exchanges">
-                      Returns &amp; Exchanges
-                    </option>
-                    <option value="Payments & Billing">
-                      Payments &amp; Billing
-                    </option>
+                    <option value="Order & Delivery">Order &amp; Delivery</option>
+                    <option value="Size & Fit Advice">Size &amp; Fit Advice</option>
+                    <option value="Returns & Exchanges">Returns &amp; Exchanges</option>
+                    <option value="Payments & Billing">Payments &amp; Billing</option>
                     <option value="General Inquiry">General Inquiry</option>
                   </select>
                 </div>
@@ -169,15 +179,13 @@ export default function ContactPage() {
                 />
               </div>
 
-              <button type="submit" className="sf-btn-primary">
-                Send Inquiry
+              <button type="submit" className="sf-btn-primary" disabled={submitting}>
+                {submitting ? "Sending Inquiry..." : "Send Inquiry"}
               </button>
             </form>
           </div>
 
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-          >
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             <div className="sf-card">
               <span className="sf-meta-badge">Direct Channels</span>
               <h2 className="sf-section-title">Boutique &amp; WhatsApp Desk</h2>
@@ -218,11 +226,7 @@ export default function ContactPage() {
                   <strong>{slot.days}:</strong> {slot.time}
                 </p>
               ))}
-              <Link
-                to="/faq"
-                className="sf-btn-secondary"
-                style={{ marginTop: "8px" }}
-              >
+              <Link to="/faq" className="sf-btn-secondary" style={{ marginTop: "8px" }}>
                 Browse Common Questions
               </Link>
             </div>
