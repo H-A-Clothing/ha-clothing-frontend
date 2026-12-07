@@ -3,39 +3,73 @@ import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
 import { getCategories } from "../../../api/catalogue";
 import { useFetch } from "../../../hooks/useFetch";
-import AboutStatement from "../components/AboutStatement";
-import HeroSlider from "../components/HeroSlider";
 import ProductGrid from "../components/ProductGrid";
 import { useProducts } from "../hooks/useProducts";
 import "../shop.css";
 
 const EDIT_TABS = [
   { label: "All Products", category: undefined },
-  { label: "T-shirts", category: "t-shirts" },
   { label: "Tops", category: "tops" },
-  { label: "Blouses", category: "blouses" },
   { label: "Dresses", category: "dresses" },
+  { label: "Bottoms", category: "skirts-trousers" },
 ];
 
 const VALUES = [
   { icon: "scissors", title: "Ethical Craftsmanship", text: "Each piece is cut and finished in small batches." },
-  { icon: "truck", title: "Express Courier", text: "Complimentary delivery on orders over LKR 15,000." },
+  { icon: "truck", title: "Express Courier", text: "Complimentary delivery on orders over $150." },
   { icon: "leaf", title: "Conscious Packaging", text: "Plastic-free, reusable garment boxes." },
 ];
 
 export default function HomePage() {
   const [tab, setTab] = useState(EDIT_TABS[0]);
-  const [retryKey, setRetryKey] = useState(0);
-  const { data: categories, error: categoriesError } = useFetch(getCategories, [retryKey]);
-  const { data: weekly, loading, error: productsError } = useProducts(
-    { category: tab.category, sort: "newest", limit: 4 },
-    retryKey
-  );
-  const retry = () => setRetryKey((key) => key + 1);
+  const { data: categories } = useFetch(getCategories, []);
+  const { data: weekly, loading } = useProducts({ category: tab.category, sort: "newest", limit: 4 });
 
   return (
     <div className="home">
-      <HeroSlider />
+      <section className="hero">
+        <div className="container hero__inner">
+          <div className="hero__copy">
+            <div className="hero__tags">
+              <span className="tag tag--dark">Edition 2026</span>
+              <span className="tag">Limited run</span>
+            </div>
+            <span className="eyebrow">The Spring Muse Collection</span>
+            <h1 className="hero__title">
+              Effortless Silhouettes, <em>Tailored Grace.</em>
+            </h1>
+            <p className="muted hero__text">
+              Curated contemporary essentials crafted for timeless style and subtle luxury, infused with soft
+              lavender hues, structured tailoring and delicate contrast binding.
+            </p>
+            <div className="hero__actions">
+              <Link to="/shop" className="btn btn--primary">
+                Explore Collection
+              </Link>
+              <Link to="/new-arrivals" className="btn btn--accent">
+                Shop New Arrivals
+              </Link>
+            </div>
+            <dl className="hero__stats">
+              <div>
+                <dt>100%</dt>
+                <dd className="eyebrow">Natural fibres</dd>
+              </div>
+              <div>
+                <dt>Atelier</dt>
+                <dd className="eyebrow">Hand finished</dd>
+              </div>
+              <div>
+                <dt>04</dt>
+                <dd className="eyebrow">Capsule edits</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="hero__media" role="img" aria-label="Spring collection">
+            <span>H&amp;A</span>
+          </div>
+        </div>
+      </section>
 
       <section className="container home-section">
         <div className="section-head">
@@ -47,38 +81,20 @@ export default function HomePage() {
             View all <Icon name="arrowRight" size={12} />
           </Link>
         </div>
-        {categoriesError ? (
-          <div className="empty-state" role="alert">
-            <p>Categories could not be loaded. Check that the backend and database are running.</p>
-            <button type="button" className="btn btn--outline" onClick={retry}>Try again</button>
-          </div>
-        ) : categories?.length ? (
-          <div className="category-grid">
-            {categories.map((category) => (
-              <Link key={category.slug} to={`/shop/${category.slug}`} className="category-card">
-                <div className="category-card__media">
-                  {category.image && (
-                    <img
-                      className="category-card__image"
-                      src={category.image}
-                      alt={`${category.label} collection`}
-                      loading="lazy"
-                    />
-                  )}
+        <div className="category-grid">
+          {categories?.map((category) => (
+            <Link key={category.slug} to={`/shop/${category.slug}`} className="category-card">
+              <div className="category-card__media" />
+              <div className="category-card__body">
+                <div>
+                  <h3>{category.label}</h3>
+                  <span className="eyebrow">{category.count} styles available</span>
                 </div>
-                <div className="category-card__body">
-                  <div>
-                    <h3>{category.label}</h3>
-                    <span className="eyebrow">{category.count} styles available</span>
-                  </div>
-                  <Icon name="arrowUpRight" size={18} />
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : categories ? (
-          <p className="empty-state">No product categories are available yet.</p>
-        ) : null}
+                <Icon name="arrowUpRight" size={18} />
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="container home-section">
@@ -102,29 +118,8 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-        {productsError ? (
-          <div className="empty-state" role="alert">
-            <h3>Products could not be loaded</h3>
-            <p>Check that the backend and database are running, then try again.</p>
-            <button type="button" className="btn btn--outline" onClick={retry}>Try again</button>
-          </div>
-        ) : (
-          <ProductGrid
-            products={weekly?.items}
-            loading={loading}
-            columns={4}
-            skeletonCount={4}
-            empty={
-              <div className="empty-state">
-                <h3>No products are available yet</h3>
-                <p>Add active products in the admin catalogue or run the product seed.</p>
-              </div>
-            }
-          />
-        )}
+        <ProductGrid products={weekly?.items} loading={loading} columns={4} skeletonCount={4} />
       </section>
-
-      <AboutStatement />
 
       <section className="container home-section manifesto">
         <div>

@@ -1,36 +1,10 @@
-// Admin console and finance routes.
+// M7 – financial management and reporting.
 import ExpensePage from "../features/finance/pages/ExpensePage";
 import ExpenseEditorPage from "../features/finance/pages/ExpenseEditorPage";
 import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
 import ExpenseCategoriesPage from "../features/finance/pages/ExpenseCategoriesPage";
-import ProductCostsPage from "../features/finance/pages/ProductCostsPage";
-import ReportsPage from "../features/finance/pages/ReportsPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
 import FinanceSection from "../features/finance/components/FinanceSection";
-import AuthScope from "../features/account/components/AuthScope";
-import AdminShell from "../features/admin/components/AdminShell";
-import AdminDashboard from "../features/admin/pages/AdminDashboard";
-import AdminModulePage from "../features/admin/pages/AdminModulePage";
-import AllOrders from "../features/admin/orders/AllOrders";
-import OrderDetails from "../features/admin/orders/OrderDetails";
-import { adminModules } from "../features/admin/adminModules";
-import ProtectedRoute from "./ProtectedRoute";
-
-const adminPages = [
-  { index: true, element: <AdminDashboard /> },
-  ...adminModules.filter(({ path }) => path && path !== "orders").map(({ path, label, summary }) => ({
-    path,
-    element: <AdminModulePage label={label} summary={summary} />,
-  })),
-];
-
-const orderPages = [{
-  path: "orders",
-  children: [
-    { index: true, element: <AllOrders /> },
-    { path: ":id", element: <OrderDetails /> },
-  ],
-}];
 // M4 – product administration and promotions
 import { Navigate } from "react-router-dom";
 import ProductAdminLayout from "../components/layout/ProductAdminLayout";
@@ -40,21 +14,6 @@ import ProductsPage from "../features/product-admin/pages/ProductsPage";
 import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 
 export const adminRoutes = [
-  ...(import.meta.env.DEV ? [{
-    path: "/admin/dashboard",
-    lazy: () => import("../features/admin/components/AdminDashboardPreview"),
-    children: [...adminPages, ...orderPages],
-  }] : []),
-  {
-    path: "/admin",
-    element: <AuthScope />,
-    children: [
-      {
-        element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
-        children: [...adminPages, ...orderPages],
-      },
-    ],
-  },
   {
     path: "/admin/finance",
     element: <FinanceLayout />,
@@ -65,8 +24,8 @@ export const adminRoutes = [
       { path: "expenses/categories", element: <ExpenseCategoriesPage /> },
       { path: "expenses/:id/edit", element: <ExpenseEditorPage editing /> },
       { path: "expenses/:id", element: <ExpenseDetailsPage /> },
-      { path: "product-costs", element: <ProductCostsPage /> },
-      { path: "reports", element: <ReportsPage /> },
+      { path: "product-costs", element: <FinanceSection title="Product Costs" /> },
+      { path: "reports", element: <FinanceSection title="Reports" /> },
       { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
       { path: "settings", element: <FinanceSection title="Settings" /> },
     ],

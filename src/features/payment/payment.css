@@ -146,15 +146,43 @@
   font-size: 14.5px;
 }
 
-.pay-delivery {
+.card-fields {
   display: grid;
-  gap: 4px;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.card-fields__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.card-fields__note {
+  font-size: 13.5px;
+}
+
+.input-icon {
+  position: relative;
+}
+
+.input-icon svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+}
+
+.pay-billing {
+  align-items: flex-start;
   margin: 20px 0;
   padding: 16px;
   background: var(--color-bg-soft);
 }
 
-.pay-delivery strong {
+.pay-billing strong {
   font-weight: 500;
 }
 

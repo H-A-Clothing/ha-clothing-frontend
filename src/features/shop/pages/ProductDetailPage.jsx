@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import Icon from "../../../components/Icon";
@@ -30,13 +30,6 @@ function Accordion({ title, children, defaultOpen = false }) {
 
 function ProductDetail({ product }) {
   const { addItem } = useCart();
-  const images = product.images?.length
-    ? product.images
-    : product.image
-      ? [{ url: product.image, altText: product.name }]
-      : [];
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [imageViewerOpen, setImageViewerOpen] = useState(false);
   const [color, setColor] = useState(product.colors[0]?.name);
   const [size, setSize] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -44,29 +37,7 @@ function ProductDetail({ product }) {
   const [added, setAdded] = useState(false);
   const [error, setError] = useState("");
 
-  const selectedImage = images[selectedImageIndex] ?? images[0];
   const selectedStock = product.sizes.find((s) => s.size === size)?.stock ?? 0;
-
-  useEffect(() => {
-    if (!imageViewerOpen) return undefined;
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") setImageViewerOpen(false);
-      if (event.key === "ArrowRight" && images.length > 1) {
-        setSelectedImageIndex((index) => (index + 1) % images.length);
-      }
-      if (event.key === "ArrowLeft" && images.length > 1) {
-        setSelectedImageIndex((index) => (index - 1 + images.length) % images.length);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [imageViewerOpen, images.length]);
-
-  const moveViewer = (direction) => {
-    setSelectedImageIndex((index) => (index + direction + images.length) % images.length);
-  };
 
   const addToBag = () => {
     if (!size) {
@@ -83,93 +54,12 @@ function ProductDetail({ product }) {
     <>
       <div className="pdp">
         <div className="pdp__gallery">
-          {selectedImage ? (
-            <>
-              <button
-                type="button"
-                className="pdp__image-trigger"
-                aria-label={`View ${product.name} image larger`}
-                onClick={() => setImageViewerOpen(true)}
-              >
-                <img
-                  className="product-image pdp__image"
-                  src={selectedImage.url}
-                  alt={selectedImage.altText || product.name}
-                />
-                <span className="pdp__zoom-hint">Click to enlarge</span>
-              </button>
-              {images.length > 1 && (
-                <div className="pdp__thumbs" role="group" aria-label="Product images">
-                  {images.map((image, index) => (
-                    <button
-                      key={image.url}
-                      type="button"
-                      className={`pdp__thumb-button${index === selectedImageIndex ? " is-active" : ""}`}
-                      aria-label={`Show ${product.name} image ${index + 1}`}
-                      aria-pressed={index === selectedImageIndex}
-                      onClick={() => setSelectedImageIndex(index)}
-                    >
-                      <img
-                        className="pdp__thumb"
-                        src={image.url}
-                        alt={image.altText || `${product.name} image ${index + 1}`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-              {imageViewerOpen && (
-                <div className="image-viewer-backdrop" onClick={() => setImageViewerOpen(false)}>
-                  <div
-                    className="image-viewer"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={`${product.name} image viewer`}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      className="icon-btn image-viewer__close"
-                      aria-label="Close image viewer"
-                      onClick={() => setImageViewerOpen(false)}
-                    >
-                      <Icon name="close" size={22} />
-                    </button>
-                    {images.length > 1 && (
-                      <button
-                        type="button"
-                        className="image-viewer__nav"
-                        aria-label="Previous image"
-                        onClick={() => moveViewer(-1)}
-                      >
-                        <Icon name="arrowLeft" />
-                      </button>
-                    )}
-                    <img
-                      className="image-viewer__photo"
-                      src={selectedImage.url}
-                      alt={selectedImage.altText || product.name}
-                    />
-                    {images.length > 1 && (
-                      <button
-                        type="button"
-                        className="image-viewer__nav"
-                        aria-label="Next image"
-                        onClick={() => moveViewer(1)}
-                      >
-                        <Icon name="arrowRight" />
-                      </button>
-                    )}
-                    <p className="image-viewer__caption">
-                      {product.name} · {selectedImageIndex + 1} of {images.length}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </>
-          ) : (
-            <ProductImage product={product} className="pdp__image" />
-          )}
+          <ProductImage product={product} className="pdp__image" />
+          <div className="pdp__thumbs">
+            {[0, 1, 2].map((index) => (
+              <ProductImage key={index} product={product} className="pdp__thumb" />
+            ))}
+          </div>
         </div>
 
         <div className="pdp__info">
@@ -177,14 +67,12 @@ function ProductDetail({ product }) {
           <h1 className="pdp__name">{product.name}</h1>
           <Price price={product.price} salePrice={product.salePrice} className="pdp__price" />
 
-          {product.colors.length > 0 && (
-            <div className="pdp__option">
-              <span className="field-label">
-                Colour: <strong>{color}</strong>
-              </span>
-              <ColorDots colors={product.colors} selected={color} onSelect={setColor} size="lg" />
-            </div>
-          )}
+          <div className="pdp__option">
+            <span className="field-label">
+              Colour: <strong>{color}</strong>
+            </span>
+            <ColorDots colors={product.colors} selected={color} onSelect={setColor} size="lg" />
+          </div>
 
           <div className="pdp__option">
             <div className="pdp__option-head">
@@ -223,12 +111,7 @@ function ProductDetail({ product }) {
                 +
               </button>
             </div>
-            <button
-              type="button"
-              className="btn btn--primary pdp__add"
-              disabled={!product.inStock || product.price == null}
-              onClick={addToBag}
-            >
+            <button type="button" className="btn btn--primary pdp__add" disabled={!product.inStock} onClick={addToBag}>
               <Icon name="bag" size={16} /> {added ? "Added to bag" : "Add to bag"}
             </button>
             <WishlistButton productId={product.id} className="pdp__wish" />
@@ -244,7 +127,7 @@ function ProductDetail({ product }) {
             </Accordion>
             <Accordion title="Delivery & Returns">
               <p>
-                Complimentary courier delivery on orders over LKR 15,000. Returns and exchanges accepted within 14 days
+                Complimentary courier delivery on orders over $150. Returns and exchanges accepted within 14 days
                 of delivery. <Link to="/returns" className="link-inline">Read the policy</Link>.
               </p>
             </Accordion>
@@ -261,7 +144,7 @@ function ProductDetail({ product }) {
         </section>
       )}
 
-      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} products={[product]} />
+      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
     </>
   );
 }
