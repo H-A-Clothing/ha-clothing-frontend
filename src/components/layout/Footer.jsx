@@ -5,7 +5,7 @@ const COLUMNS = [
     title: "Collection",
     links: [
       { to: "/new-arrivals", label: "New Arrivals" },
-      { to: "/shop/tshirts", label: "T-shirts" },
+      { to: "/shop/t-shirts", label: "T-shirts" },
       { to: "/shop/tops", label: "Tops" },
       { to: "/shop/blouses", label: "Blouses" },
       { to: "/shop/dresses", label: "Dresses" },

@@ -11,7 +11,7 @@ import "../shop.css";
 
 const EDIT_TABS = [
   { label: "All Products", category: undefined },
-  { label: "T-shirts", category: "tshirts" },
+  { label: "T-shirts", category: "t-shirts" },
   { label: "Tops", category: "tops" },
   { label: "Blouses", category: "blouses" },
   { label: "Dresses", category: "dresses" },
@@ -25,8 +25,13 @@ const VALUES = [
 
 export default function HomePage() {
   const [tab, setTab] = useState(EDIT_TABS[0]);
-  const { data: categories } = useFetch(getCategories, []);
-  const { data: weekly, loading } = useProducts({ category: tab.category, sort: "newest", limit: 4 });
+  const [retryKey, setRetryKey] = useState(0);
+  const { data: categories, error: categoriesError } = useFetch(getCategories, [retryKey]);
+  const { data: weekly, loading, error: productsError } = useProducts(
+    { category: tab.category, sort: "newest", limit: 4 },
+    retryKey
+  );
+  const retry = () => setRetryKey((key) => key + 1);
 
   return (
     <div className="home">
@@ -42,20 +47,38 @@ export default function HomePage() {
             View all <Icon name="arrowRight" size={12} />
           </Link>
         </div>
-        <div className="category-grid">
-          {categories?.map((category) => (
-            <Link key={category.slug} to={`/shop/${category.slug}`} className="category-card">
-              <div className="category-card__media" />
-              <div className="category-card__body">
-                <div>
-                  <h3>{category.label}</h3>
-                  <span className="eyebrow">{category.count} styles available</span>
+        {categoriesError ? (
+          <div className="empty-state" role="alert">
+            <p>Categories could not be loaded. Check that the backend and database are running.</p>
+            <button type="button" className="btn btn--outline" onClick={retry}>Try again</button>
+          </div>
+        ) : categories?.length ? (
+          <div className="category-grid">
+            {categories.map((category) => (
+              <Link key={category.slug} to={`/shop/${category.slug}`} className="category-card">
+                <div className="category-card__media">
+                  {category.image && (
+                    <img
+                      className="category-card__image"
+                      src={category.image}
+                      alt={`${category.label} collection`}
+                      loading="lazy"
+                    />
+                  )}
                 </div>
-                <Icon name="arrowUpRight" size={18} />
-              </div>
-            </Link>
-          ))}
-        </div>
+                <div className="category-card__body">
+                  <div>
+                    <h3>{category.label}</h3>
+                    <span className="eyebrow">{category.count} styles available</span>
+                  </div>
+                  <Icon name="arrowUpRight" size={18} />
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : categories ? (
+          <p className="empty-state">No product categories are available yet.</p>
+        ) : null}
       </section>
 
       <section className="container home-section">
@@ -79,7 +102,26 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-        <ProductGrid products={weekly?.items} loading={loading} columns={4} skeletonCount={4} />
+        {productsError ? (
+          <div className="empty-state" role="alert">
+            <h3>Products could not be loaded</h3>
+            <p>Check that the backend and database are running, then try again.</p>
+            <button type="button" className="btn btn--outline" onClick={retry}>Try again</button>
+          </div>
+        ) : (
+          <ProductGrid
+            products={weekly?.items}
+            loading={loading}
+            columns={4}
+            skeletonCount={4}
+            empty={
+              <div className="empty-state">
+                <h3>No products are available yet</h3>
+                <p>Add active products in the admin catalogue or run the product seed.</p>
+              </div>
+            }
+          />
+        )}
       </section>
 
       <AboutStatement />

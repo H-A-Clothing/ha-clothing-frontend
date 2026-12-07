@@ -12,10 +12,10 @@ export const COLORS = {
 };
 
 export const CATEGORIES = [
-  { slug: "tshirts", label: "T-shirts", note: "Easy everyday tees" },
-  { slug: "tops", label: "Tops", note: "Signature tops" },
-  { slug: "blouses", label: "Blouses", note: "Relaxed and oversized blouses" },
-  { slug: "dresses", label: "Dresses & Frocks", note: "Fluid silhouettes" },
+  { slug: "t-shirts", label: "T-shirts", note: "Easy everyday tees", image: "/products/puppy-t-shirt-1.jpg" },
+  { slug: "tops", label: "Tops", note: "Signature tops", image: "/products/black-butterfly-top-1.jpg" },
+  { slug: "blouses", label: "Blouses", note: "Relaxed and oversized blouses", image: "/products/purple-long-sleeve-blouse-1.jpg" },
+  { slug: "dresses", label: "Dresses & Frocks", note: "Fluid silhouettes", image: "/products/white-floral-frock-1.jpg" },
 ];
 
 // Prices in LKR, by design number. null = price not set yet (the shop shows "Price coming soon"
@@ -32,7 +32,7 @@ const PLACEHOLDER_STOCK = 5;
 //   height = shoulder to hem, bust = armpit to armpit (flat), sleeve = the sheet's "Hand" column,
 //   upperBody = shoulder to waist (frocks only).
 const DESIGNS = [
-  { design: 1, name: "Polo T-shirt – Rib", category: "tshirts", colors: [],
+  { design: 1, name: "Polo T-shirt – Rib", category: "t-shirts", colors: [],
     measurements: [{ size: "Free size", height: 19, bust: 15.5, sleeve: 8 }] },
   { design: 2, name: "Knitted Top", category: "tops", colors: [],
     measurements: [{ size: "Free size", height: 18, bust: 16, sleeve: 5 }] },
@@ -42,7 +42,7 @@ const DESIGNS = [
       { size: "L", height: 22, bust: 20, sleeve: 21 },
       { size: "XL", height: 22, bust: 21, sleeve: 22 },
     ] },
-  { design: 4, name: "Heart T-shirt", category: "tshirts", colors: [],
+  { design: 4, name: "Heart T-shirt", category: "t-shirts", colors: [],
     measurements: [{ size: "Free size", height: 23, bust: 20, sleeve: 7 }] },
   { design: 5, name: "White Top", category: "tops", colors: [COLORS.white],
     measurements: [{ size: "Free size", height: 20, bust: 18.5, sleeve: 5 }] },
@@ -73,11 +73,11 @@ const DESIGNS = [
       { size: "XL", height: 23.5, bust: 21.5, sleeve: 15 },
       { size: "2XL", height: 24, bust: 23, sleeve: 15 },
     ] },
-  { design: 12, name: "Pooh T-shirt", category: "tshirts", colors: [],
+  { design: 12, name: "Pooh T-shirt", category: "t-shirts", colors: [],
     measurements: [{ size: "Free size", height: 26, bust: 22, sleeve: 9 }] },
-  { design: 13, name: "Dog Paw T-shirt", category: "tshirts", colors: [],
+  { design: 13, name: "Dog Paw T-shirt", category: "t-shirts", colors: [],
     measurements: [{ size: "Free size", height: 27, bust: 22, sleeve: 9.5 }] },
-  { design: 14, name: "Puppy T-shirt", category: "tshirts", colors: [],
+  { design: 14, name: "Puppy T-shirt", category: "t-shirts", colors: [],
     measurements: [{ size: "Free size", height: 26, bust: 21, sleeve: 8 }] },
   { design: 15, name: "Black Butterfly Top", category: "tops", colors: [COLORS.black],
     measurements: [{ size: "Free size", height: 23, bust: 16, sleeve: 6 }] },
@@ -92,28 +92,40 @@ const DESIGNS = [
 ];
 
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-const singular = { tshirts: "T-shirt", tops: "Top", blouses: "Blouse", dresses: "Frock" };
+const singular = { "t-shirts": "T-shirt", tops: "Top", blouses: "Blouse", dresses: "Frock" };
 
 // ids start at 101 so bags/wishlists saved with the old example products (ids 1–16) don't match.
-export const PRODUCTS = DESIGNS.map((d) => ({
-  id: 100 + d.design,
-  design: d.design,
-  slug: slugify(d.name),
-  name: d.name,
-  category: d.category,
-  collection: singular[d.category],
-  price: PRICES[d.design],
-  salePrice: null,
-  badge: d.badge ?? null,
-  colors: d.colors,
-  image: d.image ?? null,
-  sizes: d.measurements.map((m) => ({ size: m.size, stock: PLACEHOLDER_STOCK })),
-  sizeGuide: d.measurements,
-  createdAt: "2026-12-01",
-  sold: 0,
-  description: "An H&A design, made in small batches. See the size guide for this piece's exact measurements.",
-  fabric: "Gentle hand wash cold. Do not tumble dry.",
-}));
+export const PRODUCTS = DESIGNS.map((d) => {
+  const slug = slugify(d.name);
+  const image = d.image ?? `/products/${slug}-1.jpg`;
+  const images = [
+    { url: image, altText: `${d.name} front view` },
+    ...(slug === "green-blue-oversized-blouse"
+      ? []
+      : [{ url: `/products/${slug}-2.jpg`, altText: `${d.name} back view` }]),
+  ];
+
+  return {
+    id: 100 + d.design,
+    design: d.design,
+    slug,
+    name: d.name,
+    category: d.category,
+    collection: singular[d.category],
+    price: PRICES[d.design],
+    salePrice: null,
+    badge: d.badge ?? null,
+    colors: d.colors,
+    image,
+    images,
+    sizes: d.measurements.map((m) => ({ size: m.size, stock: PLACEHOLDER_STOCK })),
+    sizeGuide: d.measurements,
+    createdAt: "2026-12-01",
+    sold: 0,
+    description: "An H&A design, made in small batches. See the size guide for this piece's exact measurements.",
+    fabric: "Gentle hand wash cold. Do not tumble dry.",
+  };
+});
 
 export const PRICE_RANGE = { min: 0, max: 25000 };
 

@@ -18,7 +18,8 @@ function splitLabel(label) {
 }
 
 export default function CataloguePage({ variant = "all" }) {
-  const { category } = useParams();
+  const { category: routeCategory } = useParams();
+  const category = routeCategory === "tshirts" ? "t-shirts" : routeCategory;
   const categoryInfo = CATEGORIES.find((c) => c.slug === category);
 
   const config = category
