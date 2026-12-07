@@ -1,5 +1,5 @@
 export const adminModules = [
-  { path: "orders", label: "Orders", icon: "bag", summary: "View and manage customer orders." },
+  { path: "orders", label: "Orders", icon: "bag" },
   { path: "after-sales", label: "After-Sales", icon: "receiptLong", summary: "Handle customer returns, refunds, and cancellations." },
   { path: "products-promotions", label: "Products & Promotions", icon: "gift", summary: "Manage the catalogue, promotions, and discount codes." },
   { path: "inventory", label: "Inventory", icon: "inventory2", summary: "Review stock levels and inventory movements." },
