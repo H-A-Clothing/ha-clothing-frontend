@@ -1,18 +1,101 @@
-// Admin routes: M7 (Finance) + M8 (System Administration & RBAC).
+﻿// Admin console and finance routes.
 import ExpensePage from "../features/finance/pages/ExpensePage";
 import ExpenseEditorPage from "../features/finance/pages/ExpenseEditorPage";
 import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
 import ExpenseCategoriesPage from "../features/finance/pages/ExpenseCategoriesPage";
+import ProductCostsPage from "../features/finance/pages/ProductCostsPage";
+import ReportsPage from "../features/finance/pages/ReportsPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
 import FinanceSection from "../features/finance/components/FinanceSection";
-
-import ProtectedRoute from "./ProtectedRoute";
+import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
+import AdminDashboard from "../features/admin/pages/AdminDashboard";
+import AdminModulePage from "../features/admin/pages/AdminModulePage";
+import AllOrders from "../features/admin/orders/AllOrders";
+import OrderDetails from "../features/admin/orders/OrderDetails";
+import { adminModules } from "../features/admin/adminModules";
+import ProtectedRoute from "./ProtectedRoute";
+import { Navigate, useParams } from "react-router-dom";
+import "../features/product-admin/product-admin.css";
+import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
+import ColorsPage from "../features/product-admin/pages/ColorsPage";
+import ProductsPage from "../features/product-admin/pages/ProductsPage";
+import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 import StaffRolesPage from "../features/admin/pages/StaffRolesPage";
 import AdminProfilePage from "../features/admin/pages/AdminProfilePage";
 
+function LegacyProductEditRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/admin/products-promotions/products/${id}/edit`} replace />;
+}
+
+const productAdminPages = [
+  {
+    path: "products-promotions",
+    children: [
+      { index: true, element: <Navigate to="products" replace /> },
+      {
+        path: "products",
+        children: [
+          { index: true, element: <ProductsPage /> },
+          { path: "new", element: <ProductFormPage /> },
+          { path: ":id/edit", element: <ProductFormPage /> },
+        ],
+      },
+      { path: "categories", element: <CategoriesPage /> },
+      { path: "colors", element: <ColorsPage /> },
+    ],
+  },
+];
+
+const M8_RBAC_PATHS = ["orders", "staff", "profile"];
+
+const adminPages = [
+  { index: true, element: <AdminDashboard /> },
+  { path: "staff", element: <StaffRolesPage /> },
+  { path: "profile", element: <AdminProfilePage /> },
+  ...adminModules
+    .filter(({ path, children }) => path && !M8_RBAC_PATHS.includes(path) && !children)
+    .map(({ path, label, summary }) => ({
+      path,
+      element: <AdminModulePage label={label} summary={summary} />,
+    })),
+];
+
+const orderPages = [{
+  path: "orders",
+  children: [
+    { index: true, element: <AllOrders /> },
+    { path: ":id", element: <OrderDetails /> },
+  ],
+}];
+
 export const adminRoutes = [
-  // M7 – Financial management and reporting
+  ...(import.meta.env.DEV ? [{
+    path: "/admin/dashboard",
+    lazy: () => import("../features/admin/components/AdminDashboardPreview"),
+    children: [...adminPages, ...orderPages, ...productAdminPages],
+  }] : []),
+  {
+    path: "/admin",
+    element: <AuthScope />,
+    children: [
+      {
+        element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
+        children: [...adminPages, ...orderPages, ...productAdminPages],
+      },
+    ],
+  },
+  {
+    path: "/admin/products",
+    children: [
+      { index: true, element: <Navigate to="/admin/products-promotions/products" replace /> },
+      { path: "new", element: <Navigate to="/admin/products-promotions/products/new" replace /> },
+      { path: ":id/edit", element: <LegacyProductEditRedirect /> },
+      { path: "categories", element: <Navigate to="/admin/products-promotions/categories" replace /> },
+      { path: "colors", element: <Navigate to="/admin/products-promotions/colors" replace /> },
+    ],
+  },
   {
     path: "/admin/finance",
     element: <FinanceLayout />,
@@ -23,30 +106,10 @@ export const adminRoutes = [
       { path: "expenses/categories", element: <ExpenseCategoriesPage /> },
       { path: "expenses/:id/edit", element: <ExpenseEditorPage editing /> },
       { path: "expenses/:id", element: <ExpenseDetailsPage /> },
-      {
-        path: "product-costs",
-        element: <FinanceSection title="Product Costs" />,
-      },
-      { path: "reports", element: <FinanceSection title="Reports" /> },
-      {
-        path: "reconciliation",
-        element: <FinanceSection title="Reconciliation" />,
-      },
+      { path: "product-costs", element: <ProductCostsPage /> },
+      { path: "reports", element: <ReportsPage /> },
+      { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
       { path: "settings", element: <FinanceSection title="Settings" /> },
-    ],
-  },
-
-  // M8 – System administration, staff & role management
-  {
-    path: "/admin",
-    element: (
-      <ProtectedRoute>
-        <AdminShell />
-      </ProtectedRoute>
-    ),
-    children: [
-      { path: "staff", element: <StaffRolesPage /> },
-      { path: "profile", element: <AdminProfilePage /> },
     ],
   },
 ];
