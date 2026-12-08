@@ -6,6 +6,7 @@ const items = [
   ["bag", "Products", "/admin/products", (path) => path === "/admin/products" || path === "/admin/products/new" || /^\/admin\/products\/\d+\/edit$/.test(path)],
   ["grid", "Categories", "/admin/products/categories", (path) => path.startsWith("/admin/products/categories")],
   ["leaf", "Colours", "/admin/products/colors", (path) => path.startsWith("/admin/products/colors")],
+  ["gift", "Promotions", "/admin/products-promotions/promotions", (path) => path.startsWith("/admin/products-promotions/promotions")],
 ];
 
 export default function ProductAdminNavigation() {

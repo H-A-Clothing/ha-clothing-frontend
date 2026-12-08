@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
+import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { listExpenses, listExpenseCategories } from "../../../api/finance";
 
 function localDate(value) {
@@ -77,7 +78,7 @@ export default function ExpensePage() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "ha-expense-ledger.csv"; anchor.click(); URL.revokeObjectURL(url);
   };
 
-  return <div className="expense-content reference-expense-page">
+  return <div className={`${dashboardStyles.dashboard} expense-content reference-expense-page`}>
     <div className="reference-heading">
       <div className="reference-title-block">
         <div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Expense ledger <b>·</b> LKR</div>
@@ -122,6 +123,6 @@ export default function ExpensePage() {
       </tr>)}</tbody></table>{loading && <div className="expense-empty">Loading expenses…</div>}{!loading && !error && !result.data.length && <div className="expense-empty">No expenses match this period and filters.</div>}</div>
       <div className="journal-footer"><span>Showing {result.data.length} of {result.meta.total || 0} expense records</span><span>Amounts in Sri Lankan rupees (LKR)</span></div>
     </section>
-    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
+    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management</span></footer>
   </div>;
 }

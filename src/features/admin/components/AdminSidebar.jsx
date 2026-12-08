@@ -6,12 +6,16 @@ import styles from "./AdminSidebar.module.css";
 
 export default function AdminSidebar({ dashboardPath = "/admin" }) {
   const { pathname } = useLocation();
-  const productsPath = `${dashboardPath}/products-promotions`;
-  const [productsOpen, setProductsOpen] = useState(() => pathname.startsWith(`${productsPath}/`));
+  const [openModules, setOpenModules] = useState(() => Object.fromEntries(
+    adminModules
+      .filter(({ path, children }) => children?.length && pathname.startsWith(`${dashboardPath}/${path}/`))
+      .map(({ path }) => [path, true]),
+  ));
 
   useEffect(() => {
-    if (pathname.startsWith(`${productsPath}/`)) setProductsOpen(true);
-  }, [pathname, productsPath]);
+    const activeModule = adminModules.find(({ path, children }) => children?.length && pathname.startsWith(`${dashboardPath}/${path}/`));
+    if (activeModule) setOpenModules((open) => ({ ...open, [activeModule.path]: true }));
+  }, [pathname, dashboardPath]);
 
   const destinations = [
     { label: "Dashboard", icon: "grid", to: dashboardPath, end: true },
@@ -36,17 +40,17 @@ export default function AdminSidebar({ dashboardPath = "/admin" }) {
                 <button
                   type="button"
                   className={styles.toggle}
-                  aria-label={`${productsOpen ? "Collapse" : "Expand"} ${label}`}
-                  aria-expanded={productsOpen}
+                  aria-label={`${openModules[path] ? "Collapse" : "Expand"} ${label}`}
+                  aria-expanded={Boolean(openModules[path])}
                   aria-controls={`${path}-submenu`}
-                  onClick={() => setProductsOpen((open) => !open)}
+                  onClick={() => setOpenModules((open) => ({ ...open, [path]: !open[path] }))}
                 >
-                  <Icon name="chevronDown" size={16} className={productsOpen ? styles.chevronOpen : ""} />
+                  <Icon name="chevronDown" size={16} className={openModules[path] ? styles.chevronOpen : ""} />
                 </button>
               )}
             </div>
             {children && (
-              <ul id={`${path}-submenu`} className={styles.submenu} hidden={!productsOpen}>
+              <ul id={`${path}-submenu`} className={styles.submenu} hidden={!openModules[path]}>
                 {children.map((child) => (
                   <li key={child.path}>
                     <NavLink className={styles.subitem} to={`${dashboardPath}/${path}/${child.path}`}>
