@@ -22,7 +22,7 @@ export default function CartItem({ line, onChangeQuantity, onRemove }) {
               {product.name}
             </Link>
             <p className="cart-item__meta muted">
-              Colour: {color} · Size: {size} · {formatPrice(unitPrice)} each
+                 {color && `Colour: ${color} · `}Size: {size} · {formatPrice(unitPrice)} each
             </p>
           </div>
           <strong className="cart-item__total">{formatPrice(lineTotal)}</strong>
