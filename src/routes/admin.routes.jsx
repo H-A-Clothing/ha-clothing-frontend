@@ -25,6 +25,7 @@ import StaffRolesPage from "../features/admin/pages/StaffRolesPage";
 import AdminProfilePage from "../features/admin/pages/AdminProfilePage";
 import InventoryPage from "../features/inventory/pages/InventoryPage";
 import PromotionsPage from "../features/product-admin/pages/PromotionsPage";
+import AnalyticsDashboardPage from "../features/admin/pages/AnalyticsDashboardPage";
 
 function LegacyProductEditRedirect() {
   const { id } = useParams();
@@ -52,13 +53,14 @@ const productAdminPages = [
 ];
 
 const M8_RBAC_PATHS = ["orders", "staff", "profile"];
-const IMPLEMENTED_MODULE_PATHS = [...M8_RBAC_PATHS, "inventory"];
+const IMPLEMENTED_MODULE_PATHS = [...M8_RBAC_PATHS, "inventory", "analytics"];
 
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
   { path: "staff", element: <StaffRolesPage /> },
   { path: "profile", element: <AdminProfilePage /> },
-  { path: "inventory", element: <InventoryPage /> },
+{ path: "inventory", element: <InventoryPage /> },
+  { path: "analytics", element: <AnalyticsDashboardPage /> },
   ...adminModules
     .filter(({ path, children }) => path && !IMPLEMENTED_MODULE_PATHS.includes(path) && !children)
     .map(({ path, label, summary }) => ({
