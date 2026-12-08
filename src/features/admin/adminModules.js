@@ -10,6 +10,7 @@ export const adminModules = [
       { path: "products", label: "Products", icon: "bag" },
       { path: "categories", label: "Categories", icon: "grid" },
       { path: "colors", label: "Colours", icon: "leaf" },
+      { path: "promotions", label: "Promotions", icon: "gift" },
     ],
   },
   { path: "inventory", label: "Inventory", icon: "inventory2", summary: "Review stock levels and inventory movements." },
