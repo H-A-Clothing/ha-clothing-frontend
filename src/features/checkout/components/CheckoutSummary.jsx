@@ -24,7 +24,7 @@ export default function CheckoutSummary({ summary, children }) {
             <div>
               <strong>{line.product.name}</strong>
               <span className="muted">
-                {line.color} · Size {line.size}
+                {line.color && `${line.color} · `}Size {line.size}
               </span>
             </div>
             <span>{formatPrice(line.lineTotal)}</span>
