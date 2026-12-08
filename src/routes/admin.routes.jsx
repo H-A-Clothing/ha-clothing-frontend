@@ -23,6 +23,7 @@ import ProductsPage from "../features/product-admin/pages/ProductsPage";
 import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 import StaffRolesPage from "../features/admin/pages/StaffRolesPage";
 import AdminProfilePage from "../features/admin/pages/AdminProfilePage";
+import PromotionsPage from "../features/product-admin/pages/PromotionsPage";
 
 function LegacyProductEditRedirect() {
   const { id } = useParams();
@@ -44,6 +45,7 @@ const productAdminPages = [
       },
       { path: "categories", element: <CategoriesPage /> },
       { path: "colors", element: <ColorsPage /> },
+      { path: "promotions", element: <PromotionsPage /> },
     ],
   },
 ];
