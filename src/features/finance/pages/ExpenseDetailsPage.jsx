@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Icon from "../../../components/Icon";
+import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { deleteExpense, getExpense } from "../../../api/finance";
 
 const fmtDate = (value) => {
@@ -44,7 +45,7 @@ export default function ExpenseDetailsPage() {
     }
   };
 
-  return <section className="expense-content reference-expense-page">
+  return <section className={`${dashboardStyles.dashboard} expense-content reference-expense-page`}>
     <div className="reference-heading expense-subpage-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Expense details</div><h1>{expense?.reference_no || "Expense details"}</h1><p>Review the recorded expense and its payment information.</p></div><Link to="/admin/finance/expenses" className="expense-button export-button"><Icon name="arrowLeft" size={14}/> Back to expenses</Link></div>
     {error && <p className="expense-form-error expense-page-error" role="alert">{error}</p>}
     {loading ? <div className="expense-empty">Loading expense details…</div> : expense && <section className="expense-detail-card"><div className="expense-detail-heading"><div><span className="modal-eyebrow">Expense reference</span><h2>{expense.reference_no}</h2></div><div className="expense-detail-actions"><Link className="expense-button export-button" to={`/admin/finance/expenses/${expense.id}/edit`}><Icon name="file" size={14}/> Edit</Link><button className="expense-button delete-button" type="button" onClick={remove} disabled={deleting}><Icon name="close" size={14}/>{deleting ? "Deleting…" : "Delete"}</button></div></div>

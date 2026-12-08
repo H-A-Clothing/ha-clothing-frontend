@@ -162,6 +162,10 @@ export default function ProductsPage() {
                   <td>
                     <strong>{product.name}</strong>
                     <small>{product.collection || product.slug}</small>
+                    <div className="pa-product-tags">
+                      {product.is_new_arrival && <span className="pa-tag pa-tag--on">New arrival</span>}
+                      {product.sale_price !== null && <span className="pa-tag pa-tag--off">On sale</span>}
+                    </div>
                   </td>
                   <td>{product.category_name}</td>
                   <td>

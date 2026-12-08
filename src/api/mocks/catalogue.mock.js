@@ -115,6 +115,7 @@ export const PRODUCTS = DESIGNS.map((d) => {
     price: PRICES[d.design],
     salePrice: null,
     badge: d.badge ?? null,
+    isNewArrival: d.badge === "New",
     colors: d.colors,
     image,
     images,
@@ -157,7 +158,7 @@ export function queryProducts({
   let list = PRODUCTS.map(toListItem);
 
   if (category) list = list.filter((p) => p.category === category);
-  if (collection === "new") list = list.filter((p) => p.badge === "New");
+  if (collection === "new") list = list.filter((p) => p.isNewArrival);
   if (collection === "sale") list = list.filter((p) => p.salePrice !== null);
   if (collection === "bestsellers") list = [...list].sort(SORTERS.bestselling).slice(0, 8);
   if (q) {
