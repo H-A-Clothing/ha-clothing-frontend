@@ -17,6 +17,7 @@ import { adminModules } from "../features/admin/adminModules";
 import ProtectedRoute from "./ProtectedRoute";
 import { Navigate, useParams } from "react-router-dom";
 import "../features/product-admin/product-admin.css";
+import "../features/finance/finance.css";
 import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
 import ColorsPage from "../features/product-admin/pages/ColorsPage";
 import ProductsPage from "../features/product-admin/pages/ProductsPage";

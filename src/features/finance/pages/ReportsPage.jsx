@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
-import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import {
   getProfitLossReport,
   getProductProfitabilityReport,
@@ -259,7 +258,7 @@ export default function ReportsPage() {
   };
 
   const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
-  return <main className={`${dashboardStyles.dashboard} expense-content reference-expense-page reports-page`}>
+  return <main className="pa-content expense-content reference-expense-page reports-page">
     <div className="reference-heading reports-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Reports</div><h1>Financial Reports</h1><p>Review operating results, sales activity, and product profitability from recorded finance data.</p></div>
       <div className="reference-heading-actions"><div className="period-control" aria-label="Report period">{["Weekly", "Monthly", "Quarterly"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => { setPeriod(value); setPage(1); }} key={value}>{value === "Quarterly" ? `Q${currentQuarter}` : value}</button>)}</div><button type="button" className="expense-button export-button" onClick={exportAll} disabled={exporting}><Icon name="download" size={14}/> {exporting ? "Exporting…" : "Export All (CSV)"}</button></div>
     </div>
