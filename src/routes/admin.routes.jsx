@@ -1,4 +1,4 @@
-// Admin console and finance routes.
+﻿// Admin console and finance routes.
 import ExpensePage from "../features/finance/pages/ExpensePage";
 import ExpenseEditorPage from "../features/finance/pages/ExpenseEditorPage";
 import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
@@ -21,6 +21,8 @@ import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
 import ColorsPage from "../features/product-admin/pages/ColorsPage";
 import ProductsPage from "../features/product-admin/pages/ProductsPage";
 import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
+import StaffRolesPage from "../features/admin/pages/StaffRolesPage";
+import AdminProfilePage from "../features/admin/pages/AdminProfilePage";
 
 function LegacyProductEditRedirect() {
   const { id } = useParams();
@@ -46,12 +48,18 @@ const productAdminPages = [
   },
 ];
 
+const M8_RBAC_PATHS = ["orders", "staff", "profile"];
+
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
-  ...adminModules.filter(({ path, children }) => path && path !== "orders" && !children).map(({ path, label, summary }) => ({
-    path,
-    element: <AdminModulePage label={label} summary={summary} />,
-  })),
+  { path: "staff", element: <StaffRolesPage /> },
+  { path: "profile", element: <AdminProfilePage /> },
+  ...adminModules
+    .filter(({ path, children }) => path && !M8_RBAC_PATHS.includes(path) && !children)
+    .map(({ path, label, summary }) => ({
+      path,
+      element: <AdminModulePage label={label} summary={summary} />,
+    })),
 ];
 
 const orderPages = [{
@@ -103,6 +111,5 @@ export const adminRoutes = [
       { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
       { path: "settings", element: <FinanceSection title="Settings" /> },
     ],
-
   },
 ];
