@@ -11,6 +11,7 @@ import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
 import AdminModulePage from "../features/admin/pages/AdminModulePage";
+import CustomerInquiriesPage from "../features/admin/pages/CustomerInquiriesPage";
 import AllOrders from "../features/admin/orders/AllOrders";
 import OrderDetails from "../features/admin/orders/OrderDetails";
 import { adminModules } from "../features/admin/adminModules";
@@ -61,6 +62,7 @@ const IMPLEMENTED_MODULE_PATHS = [
   "analytics",
   "settings",
   "audit-logs",
+  "inquiries",
 ];
 
 const adminPages = [
@@ -71,6 +73,7 @@ const adminPages = [
   { path: "analytics", element: <AnalyticsDashboardPage /> },
   { path: "settings", element: <SystemSettingsPage /> },
   { path: "audit-logs", element: <AuditLogPage /> },
+  { path: "inquiries", element: <CustomerInquiriesPage /> },
   ...adminModules
     .filter(({ path, children }) => path && !IMPLEMENTED_MODULE_PATHS.includes(path) && !children)
     .map(({ path, label, summary }) => ({
