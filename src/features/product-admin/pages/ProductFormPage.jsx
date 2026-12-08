@@ -25,6 +25,7 @@ const emptyForm = {
   fabric_care: "",
   is_active: true,
   is_featured: false,
+  is_new_arrival: false,
 };
 
 const toForm = (product) => ({
@@ -38,6 +39,7 @@ const toForm = (product) => ({
   fabric_care: product.fabric_care ?? "",
   is_active: product.is_active,
   is_featured: product.is_featured,
+  is_new_arrival: product.is_new_arrival ?? product.badge === "New",
 });
 
 const toggleIn = (list, value) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -132,6 +134,7 @@ export default function ProductFormPage() {
       fabric_care: form.fabric_care.trim() || null,
       is_active: form.is_active,
       is_featured: form.is_featured,
+      is_new_arrival: form.is_new_arrival,
     };
     try {
       if (productId) {
@@ -248,7 +251,7 @@ export default function ProductFormPage() {
                 </label>
                 <label className="pa-field">
                   <span>Sale price</span>
-                  <input name="sale_price" type="number" min="0.01" step="0.01" value={form.sale_price} onChange={onChange} placeholder="Leave empty if not on sale" />
+                  <input name="sale_price" type="number" min="0.01" step="0.01" value={form.sale_price} onChange={onChange} placeholder="Leave empty to remove sale pricing" />
                 </label>
                 <label className="pa-field">
                   <span>Collection</span>
@@ -275,6 +278,10 @@ export default function ProductFormPage() {
                 <label>
                   <input type="checkbox" name="is_featured" checked={form.is_featured} onChange={onChange} />
                   Featured
+                </label>
+                <label>
+                  <input type="checkbox" name="is_new_arrival" checked={form.is_new_arrival} onChange={onChange} />
+                  Show in New Arrivals
                 </label>
               </div>
               <div className="pa-form-actions">

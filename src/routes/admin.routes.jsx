@@ -24,6 +24,7 @@ import ProductFormPage from "../features/product-admin/pages/ProductFormPage";
 import StaffRolesPage from "../features/admin/pages/StaffRolesPage";
 import AdminProfilePage from "../features/admin/pages/AdminProfilePage";
 import InventoryPage from "../features/inventory/pages/InventoryPage";
+import PromotionsPage from "../features/product-admin/pages/PromotionsPage";
 
 function LegacyProductEditRedirect() {
   const { id } = useParams();
@@ -45,6 +46,7 @@ const productAdminPages = [
       },
       { path: "categories", element: <CategoriesPage /> },
       { path: "colors", element: <ColorsPage /> },
+      { path: "promotions", element: <PromotionsPage /> },
     ],
   },
 ];
@@ -73,11 +75,27 @@ const orderPages = [{
   ],
 }];
 
+const financePages = [{
+  path: "finance",
+  element: <FinanceLayout />,
+  children: [
+    { index: true, element: <Navigate to="expenses" replace /> },
+    { path: "expenses", element: <ExpensePage /> },
+    { path: "expenses/new", element: <ExpenseEditorPage /> },
+    { path: "expenses/categories", element: <ExpenseCategoriesPage /> },
+    { path: "expenses/:id/edit", element: <ExpenseEditorPage editing /> },
+    { path: "expenses/:id", element: <ExpenseDetailsPage /> },
+    { path: "product-costs", element: <ProductCostsPage /> },
+    { path: "reports", element: <ReportsPage /> },
+    { path: "reconciliation", element: <FinanceSection title="COD Reconciliation" /> },
+  ],
+}];
+
 export const adminRoutes = [
   ...(import.meta.env.DEV ? [{
     path: "/admin/dashboard",
     lazy: () => import("../features/admin/components/AdminDashboardPreview"),
-    children: [...adminPages, ...orderPages, ...productAdminPages],
+    children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
   }] : []),
   {
     path: "/admin",
@@ -85,7 +103,7 @@ export const adminRoutes = [
     children: [
       {
         element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
-        children: [...adminPages, ...orderPages, ...productAdminPages],
+        children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
       },
     ],
   },
@@ -97,22 +115,6 @@ export const adminRoutes = [
       { path: ":id/edit", element: <LegacyProductEditRedirect /> },
       { path: "categories", element: <Navigate to="/admin/products-promotions/categories" replace /> },
       { path: "colors", element: <Navigate to="/admin/products-promotions/colors" replace /> },
-    ],
-  },
-  {
-    path: "/admin/finance",
-    element: <FinanceLayout />,
-    children: [
-      { index: true, element: <FinanceSection title="Dashboard" /> },
-      { path: "expenses", element: <ExpensePage /> },
-      { path: "expenses/new", element: <ExpenseEditorPage /> },
-      { path: "expenses/categories", element: <ExpenseCategoriesPage /> },
-      { path: "expenses/:id/edit", element: <ExpenseEditorPage editing /> },
-      { path: "expenses/:id", element: <ExpenseDetailsPage /> },
-      { path: "product-costs", element: <ProductCostsPage /> },
-      { path: "reports", element: <ReportsPage /> },
-      { path: "reconciliation", element: <FinanceSection title="Reconciliation" /> },
-      { path: "settings", element: <FinanceSection title="Settings" /> },
     ],
   },
 ];

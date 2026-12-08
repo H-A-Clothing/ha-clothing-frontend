@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Icon from "../../../components/Icon";
+import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { getProductProfitabilityReport } from "../../../api/finance";
 
 const PAGE_SIZE = 10;
@@ -100,7 +101,7 @@ export default function ProductCostsPage() {
   const quarter = Math.floor(new Date().getMonth() / 3) + 1;
   const onExport = () => exportCsv(filteredProducts, currency);
 
-  return <main className="expense-content reference-expense-page product-costs-page">
+  return <main className={`${dashboardStyles.dashboard} expense-content reference-expense-page product-costs-page`}>
     <div className="reference-heading product-costs-heading">
       <div className="reference-title-block">
         <div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Product costs</div>
@@ -180,6 +181,6 @@ export default function ProductCostsPage() {
       </div>
       <p className="product-cost-data-note">Figures are calculated from recorded sales for the selected period. Cost revision history is not available from the current API.</p>
     </aside>}
-    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management · Member 7</span></footer>
+    <footer className="expense-footer"><span>H&amp;A Clothing · Finance</span><span>Financial Management</span></footer>
   </main>;
 }
