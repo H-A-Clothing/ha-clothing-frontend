@@ -1,4 +1,4 @@
-// Admin console and finance routes.
+﻿// Admin console and finance routes.
 import ExpensePage from "../features/finance/pages/ExpensePage";
 import ExpenseEditorPage from "../features/finance/pages/ExpenseEditorPage";
 import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
@@ -55,7 +55,7 @@ const productAdminPages = [
   },
 ];
 
-const M8_RBAC_PATHS = ["orders", "staff", "profile"];
+const M8_RBAC_PATHS = ["orders", "staff", "staff-roles", "profile"];
 const IMPLEMENTED_MODULE_PATHS = [
   ...M8_RBAC_PATHS,
   "inventory",
@@ -68,6 +68,7 @@ const IMPLEMENTED_MODULE_PATHS = [
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
   { path: "staff", element: <StaffRolesPage /> },
+  { path: "staff-roles", element: <StaffRolesPage /> },
   { path: "profile", element: <AdminProfilePage /> },
   { path: "inventory", element: <InventoryPage /> },
   { path: "analytics", element: <AnalyticsDashboardPage /> },
