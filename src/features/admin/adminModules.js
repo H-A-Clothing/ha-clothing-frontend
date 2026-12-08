@@ -13,7 +13,17 @@ export const adminModules = [
     ],
   },
   { path: "inventory", label: "Inventory", icon: "inventory2", summary: "Review stock levels and inventory movements." },
-  { to: "/admin/finance", label: "Finance", icon: "barChart" },
+  {
+    path: "finance",
+    label: "Finance",
+    icon: "barChart",
+    children: [
+      { path: "expenses", label: "Expenses", icon: "receiptLong" },
+      { path: "reports", label: "Reports", icon: "file" },
+      { path: "product-costs", label: "Product Costs", icon: "inventory2" },
+      { path: "reconciliation", label: "COD Reconciliation", icon: "tune" },
+    ],
+  },
   { path: "staff-roles", label: "Staff & Roles", icon: "shield", summary: "Manage staff accounts and role assignments." },
   { path: "settings", label: "Settings", icon: "settings", summary: "Manage store-wide settings." },
 ];
