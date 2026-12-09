@@ -10,6 +10,7 @@ import FinanceSection from "../features/finance/components/FinanceSection";
 import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
+import AfterSalesPage from "../features/admin/after-sales/AfterSalesPage";
 import AdminModulePage from "../features/admin/pages/AdminModulePage";
 import CustomerInquiriesPage from "../features/admin/pages/CustomerInquiriesPage";
 import AllOrders from "../features/admin/orders/AllOrders";
@@ -58,6 +59,7 @@ const productAdminPages = [
 const M8_RBAC_PATHS = ["orders", "staff", "profile"];
 const IMPLEMENTED_MODULE_PATHS = [
   ...M8_RBAC_PATHS,
+  "after-sales",
   "inventory",
   "analytics",
   "settings",
@@ -69,6 +71,7 @@ const adminPages = [
   { index: true, element: <AdminDashboard /> },
   { path: "staff", element: <StaffRolesPage /> },
   { path: "profile", element: <AdminProfilePage /> },
+  { path: "after-sales", element: <AfterSalesPage /> },
   { path: "inventory", element: <InventoryPage /> },
   { path: "analytics", element: <AnalyticsDashboardPage /> },
   { path: "settings", element: <SystemSettingsPage /> },
