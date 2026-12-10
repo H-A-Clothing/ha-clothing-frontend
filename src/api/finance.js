@@ -14,3 +14,5 @@ export const removeExpenseCategory = (id) => apiClient.delete(`/finance/categori
 export const getProfitLossReport = (params) => apiClient.get("/finance/profit-loss", params);
 export const getSalesReport = (params) => apiClient.get("/finance/sales-report", params);
 export const getProductProfitabilityReport = (params) => apiClient.get("/finance/product-profitability", params);
+export const getFinancialTrend = (params) =>
+  apiClient.get("/finance/financial-trend", params).then((response) => response?.data ?? response);
