@@ -121,7 +121,7 @@ export const adminRoutes = [
     element: <AuthScope />,
     children: [
       {
-        element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
+        element: <ProtectedRoute roles={["admin", "inventory_manager"]}><AdminShell /></ProtectedRoute>,
         children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
       },
     ],
