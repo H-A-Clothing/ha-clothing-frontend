@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
+import FinancialTrendSection from "../components/FinancialTrendSection";
 import styles from "./AdminDashboard.module.css";
 
 export default function AdminDashboard() {
@@ -14,10 +15,7 @@ export default function AdminDashboard() {
           <li><Link to="/admin/finance/reports"><Icon name="file" /> Finance reports</Link></li>
         </ul>
       </section>
-      <section className={styles.overview} aria-labelledby="admin-overview">
-        <h2 id="admin-overview">Store overview</h2>
-        <p>Store-wide metrics are unavailable. View sales and profitability in Finance reports.</p>
-      </section>
+      <FinancialTrendSection />
     </div>
   );
 }

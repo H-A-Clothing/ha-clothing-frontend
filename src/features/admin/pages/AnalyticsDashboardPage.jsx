@@ -24,11 +24,33 @@ function getDateRangeError({ from, to }) {
   return "";
 }
 
+function getColomboDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Colombo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const dateParts = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value]),
+  );
+  return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+}
+
+function getDateRangeForDays(days) {
+  const to = getColomboDate();
+  const fromDate = new Date(`${to}T00:00:00.000Z`);
+  fromDate.setUTCDate(fromDate.getUTCDate() - days + 1);
+  return { from: fromDate.toISOString().slice(0, 10), to };
+}
+
+function getCurrentMonthRange() {
+  const to = getColomboDate();
+  return { from: `${to.slice(0, 7)}-01`, to };
+}
+
 export default function AnalyticsDashboardPage() {
-  const [filters, setFilters] = useState({
-    from: "2026-11-01",
-    to: "2026-11-28",
-  });
+  const [filters, setFilters] = useState(() => getDateRangeForDays(30));
   const [dateError, setDateError] = useState("");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -52,9 +74,9 @@ export default function AnalyticsDashboardPage() {
       if (result?.range) {
         setFilters({ from: result.range.from, to: result.range.to });
       }
-    } catch (err) {
-      setDateError(
-        err.message || "Unable to load analytics for this date range.",
+    } catch (requestError) {
+      setError(
+        requestError.message || "Unable to load analytics for this date range.",
       );
     } finally {
       setLoading(false);
@@ -76,8 +98,7 @@ export default function AnalyticsDashboardPage() {
     loadDashboard(filters);
   }
 
-  function applyQuickPreset(from, to) {
-    const next = { from, to };
+  function applyQuickPreset(next) {
     setFilters(next);
     setDateError("");
     loadDashboard(next);
@@ -106,8 +127,6 @@ export default function AnalyticsDashboardPage() {
   }
 
   const overview = data?.overview || {};
-  const trend = data?.salesTrend || [];
-  const maxRevenue = Math.max(...trend.map((d) => Number(d.revenue || 0)), 1);
   const hasNoSalesInValidRange =
     !loading && !dateError && data && overview.total_orders === 0;
 
@@ -115,11 +134,10 @@ export default function AnalyticsDashboardPage() {
     <div className="m8-admin-page">
       <header className="m8-page-header">
         <div>
-          <p className="m8-eyebrow">Store Performance &amp; Insights</p>
+          <p className="m8-eyebrow">Financial Performance</p>
           <h1 className="m8-title">Analytics Dashboard</h1>
           <p className="m8-subtitle">
-            Monitor H&amp;A Clothing revenue, order fulfillment, customer
-            growth, and top products.
+            Review order status, top-selling products, and revenue by category.
           </p>
         </div>
 
@@ -281,23 +299,30 @@ export default function AnalyticsDashboardPage() {
           <button
             type="button"
             className="m8-tab"
-            onClick={() => applyQuickPreset("2026-11-22", "2026-11-28")}
+            onClick={() => applyQuickPreset(getDateRangeForDays(30))}
+          >
+            Last 30 Days
+          </button>
+          <button
+            type="button"
+            className="m8-tab"
+            onClick={() => applyQuickPreset(getDateRangeForDays(7))}
           >
             Last 7 Days
           </button>
           <button
             type="button"
             className="m8-tab"
-            onClick={() => applyQuickPreset("2026-11-15", "2026-11-28")}
+            onClick={() => applyQuickPreset(getDateRangeForDays(14))}
           >
             Last 14 Days
           </button>
           <button
             type="button"
             className="m8-tab"
-            onClick={() => applyQuickPreset("2026-11-01", "2026-11-30")}
+            onClick={() => applyQuickPreset(getCurrentMonthRange())}
           >
-            Full Month
+            This Month
           </button>
         </div>
       </form>
@@ -305,188 +330,42 @@ export default function AnalyticsDashboardPage() {
       {error && <div className="m8-alert error">{error}</div>}
 
       {loading ? (
-        <p>Loading store analytics...</p>
+        <p>Loading analytics...</p>
       ) : (
         <>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: "18px",
-              marginBottom: "28px",
-            }}
-          >
-            <div className="m8-card">
-              <p className="m8-eyebrow">Total Revenue</p>
-              <p
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "26px",
-                  margin: "6px 0",
-                }}
-              >
-                {formatMoney(overview.total_revenue)}
-              </p>
-              <span
-                style={{ fontSize: "12px", color: "var(--color-text-muted)" }}
-              >
-                From {overview.completed_orders ?? 0} paid/fulfilled orders
-              </span>
-            </div>
-
-            <div className="m8-card">
-              <p className="m8-eyebrow">Total Orders</p>
-              <p
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "26px",
-                  margin: "6px 0",
-                }}
-              >
-                {overview.total_orders ?? 0}
-              </p>
-              <span
-                style={{ fontSize: "12px", color: "var(--color-text-muted)" }}
-              >
-                {overview.cancelled_orders ?? 0} cancelled or refunded
-              </span>
-            </div>
-
-            <div className="m8-card">
-              <p className="m8-eyebrow">Average Order Value</p>
-              <p
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "26px",
-                  margin: "6px 0",
-                }}
-              >
-                {formatMoney(overview.average_order_value)}
-              </p>
-              <span
-                style={{ fontSize: "12px", color: "var(--color-text-muted)" }}
-              >
-                Per completed checkout
-              </span>
-            </div>
-
-            <div className="m8-card">
-              <p className="m8-eyebrow">Customers &amp; Catalogue</p>
-              <p
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "26px",
-                  margin: "6px 0",
-                }}
-              >
-                {overview.total_customers ?? 0} Customers
-              </p>
-              <span
-                style={{ fontSize: "12px", color: "var(--color-text-muted)" }}
-              >
-                +{overview.new_customers ?? 0} new ·{" "}
-                {overview.active_products ?? 0} active items
-              </span>
-            </div>
-          </div>
-
-          <div className="m8-grid-2" style={{ marginBottom: "28px" }}>
-            <section className="m8-card">
-              <h2 className="m8-card-title">
-                Daily Sales Trend ({trend.length} Days)
-              </h2>
-              {trend.length === 0 ? (
-                <p
-                  style={{ fontSize: "14px", color: "var(--color-text-muted)" }}
-                >
-                  No completed orders recorded in this date range.
-                </p>
-              ) : (
-                <div
-                  style={{
-                    display: "grid",
-                    gap: "12px",
-                    maxHeight: "360px",
-                    overflowY: "auto",
-                  }}
-                >
-                  {trend.map((day) => {
-                    const pct = Math.max(
-                      6,
-                      Math.round((Number(day.revenue || 0) / maxRevenue) * 100),
-                    );
-                    return (
-                      <div key={day.date}>
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            fontSize: "13px",
-                            marginBottom: "4px",
-                          }}
-                        >
-                          <span>
-                            <strong>{day.date}</strong> ({day.orders} orders)
-                          </span>
-                          <span>{formatMoney(day.revenue)}</span>
-                        </div>
-                        <div
-                          style={{
-                            height: "8px",
-                            background: "var(--color-bg-soft)",
-                            borderRadius: "var(--radius)",
-                            overflow: "hidden",
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: `${pct}%`,
-                              height: "100%",
-                              background: "var(--color-accent-strong)",
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-
-            <section className="m8-card">
-              <h2 className="m8-card-title">Orders by Status</h2>
-              <div className="m8-table-wrap">
-                <table className="m8-table">
-                  <thead>
+          <section className="m8-card" style={{ marginBottom: "28px" }}>
+            <h2 className="m8-card-title">Orders by Status</h2>
+            <div className="m8-table-wrap">
+              <table className="m8-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Orders</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(data?.statusBreakdown || []).length === 0 ? (
                     <tr>
-                      <th>Status</th>
-                      <th>Orders</th>
-                      <th>Amount</th>
+                      <td colSpan="3">No orders found in this period.</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {(data?.statusBreakdown || []).length === 0 ? (
-                      <tr>
-                        <td colSpan="3">No orders found in this period.</td>
+                  ) : (
+                    data.statusBreakdown.map((row) => (
+                      <tr key={row.status}>
+                        <td>
+                          <span className="m8-badge">
+                            {row.status.replace("_", " ")}
+                          </span>
+                        </td>
+                        <td>{row.count}</td>
+                        <td>{formatMoney(row.total_amount)}</td>
                       </tr>
-                    ) : (
-                      data.statusBreakdown.map((row) => (
-                        <tr key={row.status}>
-                          <td>
-                            <span className="m8-badge">
-                              {row.status.replace("_", " ")}
-                            </span>
-                          </td>
-                          <td>{row.count}</td>
-                          <td>{formatMoney(row.total_amount)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
           <div className="m8-grid-2">
             <section className="m8-card">
