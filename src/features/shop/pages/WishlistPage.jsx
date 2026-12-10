@@ -24,7 +24,7 @@ function WishlistCard({ product, onMove, onRemove, onOpenSizeGuide }) {
       setError(true);
       return;
     }
-    onMove({ productId: product.id, size, color });
+    onMove({ productId: product.id, wishlistId: product.wishlistId, size, color });
   };
 
   return (
@@ -93,14 +93,14 @@ export default function WishlistPage() {
   const { ids, remove, clear } = useWishlist();
   const { addItem } = useCart();
   const [sizeGuideProduct, setSizeGuideProduct] = useState(null);
-  const { data: products, loading } = useFetch(() => getWishlistProducts(ids), [ids.join(",")]);
+  const { data: products, loading, error } = useFetch(() => getWishlistProducts(ids), [ids.join(",")]);
 
-  const moveToBag = (item) => {
-    addItem(item);
-    remove(item.productId);
+  const moveToBag = ({ productId, wishlistId, size, color }) => {
+    addItem({ productId, size, color });
+    remove(wishlistId ?? productId);
   };
 
-  const visible = (products ?? []).filter((product) => ids.includes(product.id));
+  const visible = products ?? [];
 
   return (
     <div className="page container">
@@ -130,6 +130,13 @@ export default function WishlistPage() {
         </div>
       )}
 
+      {error && ids.length > 0 && (
+        <div className="empty-state" role="alert">
+          <h3>Saved pieces couldn't be loaded</h3>
+          <p className="muted">Please refresh the page and try again.</p>
+        </div>
+      )}
+
       {visible.length > 0 && (
         <div className="product-grid product-grid--4 wish-grid">
           {visible.map((product) => (
@@ -137,7 +144,7 @@ export default function WishlistPage() {
               key={product.id}
               product={product}
               onMove={moveToBag}
-              onRemove={() => remove(product.id)}
+              onRemove={() => remove(product.wishlistId ?? product.id)}
               onOpenSizeGuide={() => setSizeGuideProduct(product)}
             />
           ))}
