@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../../../components/Icon";
-import { USE_MOCKS } from "../../../utils/constants";
 import { listInventory, listLowStockAlerts } from "../../../api/inventory";
-import { resetMockInventoryState } from "../../../api/mocks/inventory.mock";
 import "../../admin/admin.css";
 import "../inventory.css";
 import InventoryOverviewTab from "../components/InventoryOverviewTab";
@@ -98,13 +96,6 @@ export default function InventoryPage() {
     selectTab("purchase-orders");
   }
 
-  function handleResetSampleData() {
-    resetMockInventoryState();
-    setNotice("Sample inventory and procurement data restored.");
-    setError("");
-    refreshAll();
-  }
-
   return (
     <section className="m8-admin-page m5-inv-page">
       <header className="m8-page-header">
@@ -116,16 +107,6 @@ export default function InventoryPage() {
           </p>
         </div>
         <div className="m5-header-actions">
-          {USE_MOCKS && (
-            <button
-              type="button"
-              className="m5-btn-secondary"
-              onClick={handleResetSampleData}
-              title="Reset local sample inventory state"
-            >
-              Reset Sample Data
-            </button>
-          )}
           <button
             type="button"
             className="m8-btn-primary"
