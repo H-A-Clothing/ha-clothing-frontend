@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
-import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { createExpenseCategory, listExpenseCategories, removeExpenseCategory } from "../../../api/finance";
 
 const defaultNames = ["Product purchases", "Marketing", "Transport", "Packaging", "Rent", "Utilities", "Other"];
@@ -49,7 +48,7 @@ export default function ExpenseCategoriesPage() {
     }
   };
 
-  return <section className={`${dashboardStyles.dashboard} expense-content reference-expense-page`}>
+  return <section className="pa-content expense-content reference-expense-page">
     <div className="reference-heading expense-subpage-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Expense setup</div><h1>Expense <em>Categories</em></h1><p>Add categories for new expenses or remove categories no longer in use.</p></div><Link to="/admin/finance/expenses" className="expense-button export-button"><Icon name="arrowLeft" size={14}/> Back to expenses</Link></div>
     {error && <p className="expense-form-error expense-page-error" role="alert">{error}</p>}{notice && <p className="expense-notice" role="status">{notice}</p>}
     <section className="expense-editor-card category-editor-card"><div className="expense-editor-heading"><div><h2>Add expense category</h2><p>The initial categories are listed below. You can add more as needed.</p></div></div><form className="category-add-form" onSubmit={addCategory}><label className="expense-field"><span>Category name <b>*</b></span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} list="expense-default-categories" placeholder="Enter a category name" required/><datalist id="expense-default-categories">{defaultNames.map((item) => <option key={item} value={item}/>)}</datalist></label><button className="expense-button record-button" type="submit" disabled={saving}><Icon name="plus" size={15}/>{saving ? "Adding…" : "Add category"}</button></form></section>

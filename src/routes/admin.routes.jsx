@@ -6,7 +6,6 @@ import ExpenseCategoriesPage from "../features/finance/pages/ExpenseCategoriesPa
 import ProductCostsPage from "../features/finance/pages/ProductCostsPage";
 import ReportsPage from "../features/finance/pages/ReportsPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
-import FinanceSection from "../features/finance/components/FinanceSection";
 import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
@@ -19,6 +18,7 @@ import { adminModules } from "../features/admin/adminModules";
 import ProtectedRoute from "./ProtectedRoute";
 import { Navigate, useParams } from "react-router-dom";
 import "../features/product-admin/product-admin.css";
+import "../features/finance/finance.css";
 import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
 import ColorsPage from "../features/product-admin/pages/ColorsPage";
 import ProductsPage from "../features/product-admin/pages/ProductsPage";
@@ -106,7 +106,6 @@ const financePages = [{
     { path: "expenses/:id", element: <ExpenseDetailsPage /> },
     { path: "product-costs", element: <ProductCostsPage /> },
     { path: "reports", element: <ReportsPage /> },
-    { path: "reconciliation", element: <FinanceSection title="COD Reconciliation" /> },
   ],
 }];
 

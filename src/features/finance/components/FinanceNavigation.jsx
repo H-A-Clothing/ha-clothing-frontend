@@ -7,7 +7,6 @@ const financeNavigation = [
   ["receiptLong", "Expense Management", "/admin/finance/expenses"],
   ["inventory2", "Product Costs", "/admin/finance/product-costs"],
   ["barChart", "Reports", "/admin/finance/reports"],
-  ["tune", "Reconciliation", "/admin/finance/reconciliation"],
   ["settings", "Settings", "/admin/finance/settings"],
 ];
 

@@ -22,7 +22,6 @@
       { path: "expenses", label: "Expenses", icon: "receiptLong" },
       { path: "reports", label: "Reports", icon: "file" },
       { path: "product-costs", label: "Product Costs", icon: "inventory2" },
-      { path: "reconciliation", label: "COD Reconciliation", icon: "tune" },
     ],
   },
   { path: "inquiries", label: "Customer Inquiries", icon: "receiptLong", summary: "Read and reply to customer contact inquiries." },
