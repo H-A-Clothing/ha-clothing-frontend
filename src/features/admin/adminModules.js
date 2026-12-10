@@ -1,4 +1,4 @@
-﻿export const adminModules = [
+export const adminModules = [
   { path: "orders", label: "Orders", icon: "bag" },
   { path: "after-sales", label: "After-Sales", icon: "receiptLong", summary: "Handle customer returns, refunds, and cancellations." },
   {
@@ -13,20 +13,7 @@
       { path: "promotions", label: "Promotions", icon: "gift" },
     ],
   },
-  {
-    path: "inventory",
-    label: "Inventory",
-    icon: "inventory2",
-    summary: "Review stock levels and inventory movements.",
-    children: [
-      { path: "overview", label: "Overview", icon: "gridView" },
-      { path: "movements", label: "Stock Movements", icon: "clock" },
-      { path: "alerts", label: "Low-Stock Alerts", icon: "info" },
-      { path: "suppliers", label: "Suppliers", icon: "bag" },
-      { path: "purchase-orders", label: "Purchase Orders", icon: "truck" },
-      { path: "valuation", label: "Valuation Report", icon: "barChart" },
-    ],
-  },
+  { path: "inventory", label: "Inventory", icon: "inventory2", end: false, summary: "Review stock levels and inventory movements." },
   {
     path: "finance",
     label: "Finance",
