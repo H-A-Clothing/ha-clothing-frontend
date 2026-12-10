@@ -27,5 +27,9 @@
   },
   { path: "inquiries", label: "Customer Inquiries", icon: "receiptLong", summary: "Read and reply to customer contact inquiries." },
   { path: "staff-roles", label: "Staff & Roles", icon: "shield", summary: "Manage staff accounts and role assignments." },
+  { path: "analytics", label: "Analytics", icon: "barChart", summary: "View store KPIs, sales trends, and top products." },
   { path: "settings", label: "Settings", icon: "settings", summary: "Manage store-wide settings." },
+  { path: "audit-logs", label: "Audit Logs", icon: "file", summary: "Review administrative activity logs." },
 ];
+
+
