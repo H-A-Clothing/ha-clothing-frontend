@@ -13,7 +13,20 @@
       { path: "promotions", label: "Promotions", icon: "gift" },
     ],
   },
-  { path: "inventory", label: "Inventory", icon: "inventory2", summary: "Review stock levels and inventory movements." },
+  {
+    path: "inventory",
+    label: "Inventory",
+    icon: "inventory2",
+    summary: "Review stock levels and inventory movements.",
+    children: [
+      { path: "overview", label: "Overview", icon: "gridView" },
+      { path: "movements", label: "Stock Movements", icon: "clock" },
+      { path: "alerts", label: "Low-Stock Alerts", icon: "info" },
+      { path: "suppliers", label: "Suppliers", icon: "bag" },
+      { path: "purchase-orders", label: "Purchase Orders", icon: "truck" },
+      { path: "valuation", label: "Valuation Report", icon: "barChart" },
+    ],
+  },
   {
     path: "finance",
     label: "Finance",

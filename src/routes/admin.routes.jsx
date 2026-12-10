@@ -73,7 +73,6 @@ const adminPages = [
   { path: "staff-roles", element: <StaffRolesPage /> },
   { path: "profile", element: <AdminProfilePage /> },
   { path: "after-sales", element: <AfterSalesPage /> },
-  { path: "inventory", element: <InventoryPage /> },
   { path: "analytics", element: <AnalyticsDashboardPage /> },
   { path: "settings", element: <SystemSettingsPage /> },
   { path: "audit-logs", element: <AuditLogPage /> },
@@ -85,6 +84,20 @@ const adminPages = [
       element: <AdminModulePage label={label} summary={summary} />,
     })),
 ];
+
+const inventoryPages = [{
+  path: "inventory",
+  element: <InventoryPage />,
+  children: [
+    { index: true, element: <Navigate to="overview" replace /> },
+    { path: "overview", element: null },
+    { path: "movements", element: null },
+    { path: "alerts", element: null },
+    { path: "suppliers", element: null },
+    { path: "purchase-orders", element: null },
+    { path: "valuation", element: null },
+  ],
+}];
 
 const orderPages = [{
   path: "orders",
@@ -113,7 +126,7 @@ export const adminRoutes = [
   ...(import.meta.env.DEV ? [{
     path: "/admin/dashboard",
     lazy: () => import("../features/admin/components/AdminDashboardPreview"),
-    children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
+    children: [...adminPages, ...orderPages, ...productAdminPages, ...inventoryPages, ...financePages],
   }] : []),
   {
     path: "/admin",
@@ -121,7 +134,7 @@ export const adminRoutes = [
     children: [
       {
         element: <ProtectedRoute roles={["admin", "inventory_manager"]}><AdminShell /></ProtectedRoute>,
-        children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
+        children: [...adminPages, ...orderPages, ...productAdminPages, ...inventoryPages, ...financePages],
       },
     ],
   },
