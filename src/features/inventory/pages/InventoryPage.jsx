@@ -100,7 +100,6 @@ export default function InventoryPage() {
     <section className="m8-admin-page m5-inv-page">
       <header className="m8-page-header">
         <div>
-          <p className="m8-eyebrow">Member 5 · Operations</p>
           <h1 className="m8-title">Inventory &amp; Procurement</h1>
           <p className="m8-subtitle">
             Manage variant stock levels, movement history, low-stock alerts, suppliers, purchase orders, and valuation.
