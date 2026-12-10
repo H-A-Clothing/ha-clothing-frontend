@@ -8,7 +8,7 @@ import "../shop.css";
 // Each product page shows only its own size guide; this page is for browsing them by group.
 export default function SizeGuidePage() {
   const { data: categories } = useFetch(getCategories, []);
-  const { data: products } = useFetch(() => getProducts({ limit: 200 }), []);
+  const { data: products } = useFetch(() => getProducts({ limit: 48 }), []);
 
   return (
     <div className="container size-guide-page">

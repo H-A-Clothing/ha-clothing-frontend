@@ -1,0 +1,334 @@
+/* Scoped styles for Member 5 Inventory & Procurement inside AdminShell. */
+/* Uses shared tokens from src/styles/tokens.css and admin primitives from src/features/admin/admin.css. */
+
+.m5-inv-page {
+  display: grid;
+  gap: 20px;
+}
+
+.m5-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.m5-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 14px;
+}
+
+.m5-kpi {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 6px;
+}
+
+.m5-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.m5-kpi-value {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 500;
+  color: var(--color-ink);
+  line-height: 1.15;
+}
+
+.m5-kpi-sub {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.m5-kpi--alert .m5-kpi-value {
+  color: var(--color-danger);
+}
+
+.m5-tabs-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.m5-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fbeaea;
+  color: var(--color-danger);
+}
+
+.m5-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.m5-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+}
+
+.m5-search-box {
+  position: relative;
+  min-width: 220px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.m5-search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.m5-search-box .m8-input {
+  padding-left: 34px;
+}
+
+.m5-filter-select {
+  width: auto;
+  min-width: 165px;
+}
+
+.m5-sku {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-strong);
+  background: var(--color-bg-soft);
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.m5-variant-cell {
+  display: grid;
+  gap: 2px;
+}
+
+.m5-variant-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.m5-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(28, 23, 36, 0.22);
+  display: inline-block;
+  flex: none;
+}
+
+.m5-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.m5-badge-warn {
+  background: #fef5e2;
+  color: #8f5b00;
+}
+
+.m5-badge-neutral {
+  background: var(--color-bg-soft);
+  color: var(--color-text-muted);
+}
+
+.m5-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.m5-btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.m5-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.m5-btn-sm {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.m5-btn-danger {
+  color: var(--color-danger);
+  border-color: #f3c6ca;
+  background: #fff8f8;
+}
+
+.m5-btn-danger:hover:not(:disabled) {
+  background: #fbeaea;
+  border-color: var(--color-danger);
+}
+
+.m5-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.m5-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.m5-panel-header .m8-card-title {
+  margin: 0;
+}
+
+.m5-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.m5-preview-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 14px;
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.m5-po-lines {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.m5-po-line {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 720px) {
+  .m5-po-line {
+    grid-template-columns: 1fr;
+  }
+}
+
+.m5-delta-pos {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.m5-delta-neg {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.m5-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.m5-qty-input {
+  width: 84px;
+  padding: 6px 8px;
+  text-align: right;
+}
+
+.m5-split-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.m5-detail-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  padding: 14px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.m5-detail-meta strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin-bottom: 3px;
+}
+
+.m5-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  margin-top: 10px;
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.m5-pagination-controls {
+  display: flex;
+  gap: 8px;
+}
