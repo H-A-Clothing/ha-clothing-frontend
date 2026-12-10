@@ -6,7 +6,6 @@ import ExpenseCategoriesPage from "../features/finance/pages/ExpenseCategoriesPa
 import ProductCostsPage from "../features/finance/pages/ProductCostsPage";
 import ReportsPage from "../features/finance/pages/ReportsPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
-import FinanceSection from "../features/finance/components/FinanceSection";
 import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
@@ -107,7 +106,6 @@ const financePages = [{
     { path: "expenses/:id", element: <ExpenseDetailsPage /> },
     { path: "product-costs", element: <ProductCostsPage /> },
     { path: "reports", element: <ReportsPage /> },
-    { path: "reconciliation", element: <FinanceSection title="COD Reconciliation" /> },
   ],
 }];
 
@@ -122,7 +120,7 @@ export const adminRoutes = [
     element: <AuthScope />,
     children: [
       {
-        element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
+        element: <ProtectedRoute roles={["admin", "inventory_manager"]}><AdminShell /></ProtectedRoute>,
         children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
       },
     ],

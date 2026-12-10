@@ -78,9 +78,13 @@ async function request(method, path, { body, params, auth = true } = {}) {
 
   if (!res.ok) {
     if (res.status === 401 && token && unauthorizedHandler) unauthorizedHandler();
-    // Backend error shape: { error: { status, message, details } }
+    // Support both the shared client shape and the backend's { message, details } shape.
     const e = data?.error;
-    throw new ApiError(res.status, e?.message || "Something went wrong", e?.details);
+    throw new ApiError(
+      res.status,
+      e?.message || data?.message || "Something went wrong",
+      e?.details || data?.details,
+    );
   }
   return data;
 }
