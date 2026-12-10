@@ -40,7 +40,6 @@ export default function LowStockAlertsTab({ alerts, loading, onAdjustVariant, on
                 <th className="m5-num">Reserved</th>
                 <th className="m5-num">Available</th>
                 <th className="m5-num">Threshold</th>
-                <th className="m5-num">Shortfall</th>
                 <th className="m5-num">Unit Cost</th>
                 <th>Severity</th>
                 <th>Actions</th>
@@ -48,13 +47,12 @@ export default function LowStockAlertsTab({ alerts, loading, onAdjustVariant, on
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={10} className="m5-empty">Checking stock thresholds…</td></tr>
+                <tr><td colSpan={9} className="m5-empty">Checking stock thresholds…</td></tr>
               ) : !alerts.length ? (
-                <tr><td colSpan={10} className="m5-empty">All tracked variants are currently above their low-stock thresholds.</td></tr>
+                <tr><td colSpan={9} className="m5-empty">All tracked variants are currently above their low-stock thresholds.</td></tr>
               ) : (
                 alerts.map((item) => {
                   const isOut = item.quantityAvailable <= 0;
-                  const shortfall = Math.max(0, item.lowStockThreshold - item.quantityAvailable + 1);
                   return (
                     <tr key={item.variantId}>
                       <td><span className="m5-sku">{item.sku}</span></td>
@@ -73,7 +71,6 @@ export default function LowStockAlertsTab({ alerts, loading, onAdjustVariant, on
                         <strong className={isOut ? "m5-delta-neg" : ""}>{item.quantityAvailable}</strong>
                       </td>
                       <td className="m5-num">{item.lowStockThreshold}</td>
-                      <td className="m5-num">{shortfall}</td>
                       <td className="m5-num">{formatPrice(item.unitCost)}</td>
                       <td>
                         <span className={`m8-badge ${isOut ? "status-inactive" : "m5-badge-warn"}`}>
