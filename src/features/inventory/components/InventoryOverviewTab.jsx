@@ -130,7 +130,7 @@ export default function InventoryOverviewTab({
         <article className="m5-kpi">
           <span className="m5-kpi-label">Available To Sell</span>
           <strong className="m5-kpi-value">{summary.totalAvailable}</strong>
-          <span className="m5-kpi-sub">On hand minus reserved</span>
+          <span className="m5-kpi-sub">On hand - reserved</span>
         </article>
         <article className={`m5-kpi ${summary.alertCount > 0 ? "m5-kpi--alert" : ""}`}>
           <span className="m5-kpi-label">Low / Out Alerts</span>

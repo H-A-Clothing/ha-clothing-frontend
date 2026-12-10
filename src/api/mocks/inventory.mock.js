@@ -639,6 +639,31 @@ export function mockSaveSupplier(payload, id = null) {
   return created;
 }
 
+export function mockDeleteSupplier(id) {
+  const state = loadState();
+  const targetId = Number(id);
+  const index = state.suppliers.findIndex((s) => s.id === targetId);
+  if (index === -1) throw Object.assign(new Error("Supplier not found."), { status: 404 });
+
+  const hasOpenPo = state.purchaseOrders.some(
+    (po) => po.supplierId === targetId && ["draft", "ordered", "partially_received"].includes(po.status)
+  );
+  if (hasOpenPo) {
+    throw Object.assign(
+      new Error("Cannot delete a supplier with open purchase orders."),
+      { status: 409 }
+    );
+  }
+
+  const [removed] = state.suppliers.splice(index, 1);
+  // Keep historical POs readable even after removing the supplier record.
+  state.purchaseOrders.forEach((po) => {
+    if (po.supplierId === targetId) po.supplierId = null;
+  });
+  saveState(state);
+  return removed;
+}
+
 export function mockListPurchaseOrders({ search = "", status = "" } = {}) {
   const state = loadState();
   const term = search.trim().toLowerCase();

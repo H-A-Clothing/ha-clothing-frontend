@@ -4,6 +4,7 @@ import { apiClient, mockResponse } from "./client";
 import {
   mockAdjustStock,
   mockCreatePurchaseOrder,
+  mockDeleteSupplier,
   mockGetValuationReport,
   mockListAlerts,
   mockListInventory,
@@ -56,6 +57,11 @@ export function createSupplier(body) {
 export function updateSupplier(id, body) {
   if (USE_MOCKS) return mockResponse(mockSaveSupplier(body, id));
   return apiClient.patch(`/inventory/suppliers/${id}`, body);
+}
+
+export function deleteSupplier(id) {
+  if (USE_MOCKS) return mockResponse(mockDeleteSupplier(id));
+  return apiClient.delete(`/inventory/suppliers/${id}`);
 }
 
 // ---- Purchase Orders & Receiving ----

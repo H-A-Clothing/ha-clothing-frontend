@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Icon from "../../../components/Icon";
-import { createSupplier, listSuppliers, updateSupplier } from "../../../api/inventory";
+import { createSupplier, deleteSupplier, listSuppliers, updateSupplier } from "../../../api/inventory";
 
 const EMPTY_FORM = {
   name: "",
@@ -21,6 +21,8 @@ export default function SuppliersTab({ onNotice, onError }) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   async function loadSuppliers() {
     setLoading(true);
@@ -91,15 +93,24 @@ export default function SuppliersTab({ onNotice, onError }) {
     }
   }
 
-  async function toggleStatus(supplier) {
+  async function handleDelete(supplier) {
+    setDeletingId(supplier.id);
     onError("");
     onNotice("");
     try {
-      await updateSupplier(supplier.id, { ...supplier, isActive: !supplier.isActive });
-      onNotice(`${supplier.name} marked ${supplier.isActive ? "inactive" : "active"}.`);
+      await deleteSupplier(supplier.id);
+      setConfirmDeleteId(null);
+      if (editingId === supplier.id) {
+        setShowForm(false);
+        setEditingId(null);
+        setForm(EMPTY_FORM);
+      }
+      onNotice(`Supplier "${supplier.name}" deleted.`);
       await loadSuppliers();
     } catch (err) {
-      onError(err.message || "Could not update supplier status.");
+      onError(err.message || "Could not delete supplier.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -240,16 +251,14 @@ export default function SuppliersTab({ onNotice, onError }) {
                 <th>Phone</th>
                 <th>Address</th>
                 <th className="m5-num">Lead Time</th>
-                <th className="m5-num">POs</th>
-                <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={8} className="m5-empty">Loading suppliers…</td></tr>
+                <tr><td colSpan={6} className="m5-empty">Loading suppliers…</td></tr>
               ) : !suppliers.length ? (
-                <tr><td colSpan={8} className="m5-empty">No suppliers match your search.</td></tr>
+                <tr><td colSpan={6} className="m5-empty">No suppliers match your search.</td></tr>
               ) : (
                 suppliers.map((sup) => (
                   <tr key={sup.id}>
@@ -263,12 +272,6 @@ export default function SuppliersTab({ onNotice, onError }) {
                     <td>{sup.phone || "—"}</td>
                     <td>{sup.address || "—"}</td>
                     <td className="m5-num">{sup.leadTimeDays} days</td>
-                    <td className="m5-num">{sup.purchaseOrderCount ?? 0}</td>
-                    <td>
-                      <span className={`m8-badge ${sup.isActive ? "status-active" : "status-inactive"}`}>
-                        {sup.isActive ? "Active" : "Inactive"}
-                      </span>
-                    </td>
                     <td>
                       <div className="m5-row-actions">
                         <button
@@ -278,13 +281,34 @@ export default function SuppliersTab({ onNotice, onError }) {
                         >
                           Edit
                         </button>
-                        <button
-                          type="button"
-                          className="m5-btn-secondary m5-btn-sm"
-                          onClick={() => toggleStatus(sup)}
-                        >
-                          {sup.isActive ? "Deactivate" : "Activate"}
-                        </button>
+                        {confirmDeleteId === sup.id ? (
+                          <>
+                            <button
+                              type="button"
+                              className="m5-btn-secondary m5-btn-danger m5-btn-sm"
+                              disabled={deletingId === sup.id}
+                              onClick={() => handleDelete(sup)}
+                            >
+                              {deletingId === sup.id ? "Deleting…" : "Confirm"}
+                            </button>
+                            <button
+                              type="button"
+                              className="m5-btn-secondary m5-btn-sm"
+                              disabled={deletingId === sup.id}
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="m5-btn-secondary m5-btn-danger m5-btn-sm"
+                            onClick={() => setConfirmDeleteId(sup.id)}
+                          >
+                            Delete
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

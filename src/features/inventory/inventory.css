@@ -152,8 +152,10 @@
   flex: none;
 }
 
+.m5-inv-page .m8-table th.m5-num,
+.m5-inv-page .m8-table td.m5-num,
 .m5-num {
-  text-align: right;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
