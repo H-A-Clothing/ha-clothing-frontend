@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../../../components/Icon";
 import { USE_MOCKS } from "../../../utils/constants";
 import { listInventory, listLowStockAlerts } from "../../../api/inventory";
@@ -23,8 +23,13 @@ const TABS = [
 ];
 
 export default function InventoryPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requestedTab = searchParams.get("tab");
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const pathSegment = pathname.split("/").filter(Boolean).pop();
+  const requestedTab = TABS.some((t) => t.id === pathSegment)
+    ? pathSegment
+    : searchParams.get("tab");
   const activeTab = TABS.some((t) => t.id === requestedTab) ? requestedTab : "overview";
 
   const [filters, setFilters] = useState({ search: "", category: "", status: "" });
@@ -76,10 +81,7 @@ export default function InventoryPage() {
   function selectTab(tabId) {
     setNotice("");
     setError("");
-    const next = new URLSearchParams(searchParams);
-    if (tabId === "overview") next.delete("tab");
-    else next.set("tab", tabId);
-    setSearchParams(next);
+    navigate(tabId);
   }
 
   async function refreshAll() {
@@ -197,6 +199,7 @@ export default function InventoryPage() {
       )}
 
       {activeTab === "valuation" && <ValuationReportTab reloadToken={reloadToken} />}
+      <Outlet />
     </section>
   );
 }

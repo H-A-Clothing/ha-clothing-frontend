@@ -52,20 +52,32 @@ const productAdminPages = [
 ];
 
 const M8_RBAC_PATHS = ["orders", "staff", "profile"];
-const IMPLEMENTED_MODULE_PATHS = [...M8_RBAC_PATHS, "inventory"];
 
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
   { path: "staff", element: <StaffRolesPage /> },
   { path: "profile", element: <AdminProfilePage /> },
-  { path: "inventory", element: <InventoryPage /> },
   ...adminModules
-    .filter(({ path, children }) => path && !IMPLEMENTED_MODULE_PATHS.includes(path) && !children)
+    .filter(({ path, children }) => path && !M8_RBAC_PATHS.includes(path) && !children)
     .map(({ path, label, summary }) => ({
       path,
       element: <AdminModulePage label={label} summary={summary} />,
     })),
 ];
+
+const inventoryPages = [{
+  path: "inventory",
+  element: <InventoryPage />,
+  children: [
+    { index: true, element: <Navigate to="overview" replace /> },
+    { path: "overview", element: null },
+    { path: "movements", element: null },
+    { path: "alerts", element: null },
+    { path: "suppliers", element: null },
+    { path: "purchase-orders", element: null },
+    { path: "valuation", element: null },
+  ],
+}];
 
 const orderPages = [{
   path: "orders",
@@ -95,7 +107,7 @@ export const adminRoutes = [
   ...(import.meta.env.DEV ? [{
     path: "/admin/dashboard",
     lazy: () => import("../features/admin/components/AdminDashboardPreview"),
-    children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
+    children: [...adminPages, ...orderPages, ...productAdminPages, ...inventoryPages, ...financePages],
   }] : []),
   {
     path: "/admin",
@@ -103,7 +115,7 @@ export const adminRoutes = [
     children: [
       {
         element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
-        children: [...adminPages, ...orderPages, ...productAdminPages, ...financePages],
+        children: [...adminPages, ...orderPages, ...productAdminPages, ...inventoryPages, ...financePages],
       },
     ],
   },
