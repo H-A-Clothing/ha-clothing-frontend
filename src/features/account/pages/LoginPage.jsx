@@ -22,8 +22,16 @@ export default function LoginPage() {
     setFormError('');
     setSubmitting(true);
     try {
-      await login(form.email.trim(), form.password);
-      navigate(location.state?.from || '/account', { replace: true });
+      const user = await login(form.email.trim(), form.password);
+      const requestedPath = location.state?.from;
+      const isAdminPath =
+        typeof requestedPath === 'string' &&
+        (requestedPath === '/admin' || requestedPath.startsWith('/admin/'));
+      const destination =
+        user.role === 'admin'
+          ? (isAdminPath ? requestedPath : '/admin')
+          : (typeof requestedPath === 'string' && !isAdminPath ? requestedPath : '/account');
+      navigate(destination, { replace: true });
     } catch (err) {
       if (err.status === 422) {
         setErrors(fieldErrorsFrom(err));

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
-import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import {
   getProfitLossReport,
   getProductProfitabilityReport,
@@ -139,12 +138,13 @@ function MixCard({ eyebrow, title, items, loading, emptyMessage }) {
 function SalesReport({ data, loading, error, periodLabel }) {
   const summary = data?.summary;
   const rows = data?.rows ?? [];
+  const orderCount = summary?.orderCount;
   const categories = (data?.byCategory ?? []).map((row) => ({ label: row.category ?? "Uncategorized", value: row.amount, share: row.sharePct }));
   const methods = (data?.byPaymentMethod ?? []).map((row) => ({ label: row.method ?? "Unknown", value: row.amount, share: row.sharePct }));
   return <>
     <section className="expense-kpis report-kpis" aria-label="Sales summary">
       <MetricCard label="Gross Revenue" value={money(summary?.grossRevenue?.current)} badge={percentage(summary?.grossRevenue?.changePct)} detail={`vs ${money(summary?.grossRevenue?.previous)} prev. period`} />
-      <MetricCard label="Order Count" value={summary ? NUMBER_FORMATTER.format(summary.orderCount.current) : "—"} badge={percentage(summary?.orderCount?.changePct)} detail={`vs ${summary ? NUMBER_FORMATTER.format(summary.orderCount.previous) : "—"} prev. period`} />
+      <MetricCard label="Order Count" value={orderCount?.current == null ? "—" : NUMBER_FORMATTER.format(orderCount.current)} badge={percentage(orderCount?.changePct)} detail={`vs ${orderCount?.previous == null ? "—" : NUMBER_FORMATTER.format(orderCount.previous)} prev. period`} />
       <MetricCard label="Average Order Value" value={money(summary?.averageOrderValue?.current)} badge={percentage(summary?.averageOrderValue?.changePct)} detail={`vs ${money(summary?.averageOrderValue?.previous)} prev. period`} />
       <MetricCard label="Top Channel" value={summary?.topChannel?.name ?? "Unavailable"} badge={summary?.topChannel?.sharePct == null ? null : `${percentage(summary.topChannel.sharePct)} Share`} badgeTone="subtle" valueClass="report-channel-value" detail={summary?.topChannel?.amount ? `${percentage(summary.topChannel.sharePct)} · ${money(summary.topChannel.amount)}` : "Channel data is not available"} />
     </section>
@@ -169,6 +169,8 @@ function ProductProfitabilityReport({ data, loading, error, periodLabel, view, o
   const summary = data?.summary;
   const rows = data?.rows ?? [];
   const isLotView = view === "lot";
+  const total = Number(data?.meta?.total ?? 0);
+  const pageLimit = Number(data?.meta?.limit ?? 0);
   return <>
     <section className="expense-kpis report-kpis" aria-label="Product profitability summary">
       <MetricCard label="Total Product Revenue" value={money(summary?.totalRevenue?.current)} badge={percentage(summary?.totalRevenue?.changePct)} detail={`vs ${money(summary?.totalRevenue?.previous)} prev. period`} />
@@ -180,12 +182,12 @@ function ProductProfitabilityReport({ data, loading, error, periodLabel, view, o
       <select aria-label="Choose profitability view" value={view} onChange={(event) => onViewChange(event.target.value)}><option value="product">Products</option><option value="lot">Production lots</option></select>
       <label className="ledger-search"><Icon name="search" size={16}/><input value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Search product, SKU, or lot…" aria-label="Search product, SKU, or lot"/></label>
     </div></div>
-    <section className="report-card report-lot-card"><header className="report-card-heading"><div><span className="report-eyebrow">{isLotView ? "Lot Tracking" : "Product Analysis"}</span><h2>{isLotView ? "Production Lot Inventory & Sell-Through" : "Product & Variant Profitability"}</h2></div><small>{data ? `${data.meta.total} ${isLotView ? "lots" : "products"} · ${periodLabel}` : periodLabel}</small></header>
+    <section className="report-card report-lot-card"><header className="report-card-heading"><div><span className="report-eyebrow">{isLotView ? "Lot Tracking" : "Product Analysis"}</span><h2>{isLotView ? "Production Lot Inventory & Sell-Through" : "Product & Variant Profitability"}</h2></div><small>{data ? `${total} ${isLotView ? "lots" : "products"} · ${periodLabel}` : periodLabel}</small></header>
       {isLotView && data?.gaps?.some((gap) => gap.includes("purchase-order tables")) && <div className="report-data-note"><Icon name="info" size={14}/> Lot records aren’t available because purchase-order tables are not present in the current database schema.</div>}
       <div className="report-table-scroll"><table className={`report-table ${isLotView ? "lot-table" : "lot-table product-profit-table"}`}><thead>{isLotView ? <tr><th>Lot &amp; Product</th><th>Received Date / Country</th><th>Pieces Bought</th><th>Pieces Sold</th><th>Remaining</th><th>Unit Cost</th><th>Lot Revenue</th><th>Lot Profit</th><th>Sell-Through</th><th>Status</th></tr> : <tr><th>Product / SKU</th><th>Category</th><th>Units Sold</th><th>Revenue</th><th>COGS</th><th>Gross Profit</th><th>Margin</th><th>Review</th></tr>}</thead><tbody>
         {loading || error || !rows.length ? <ReportState loading={loading} error={error} hasRows={rows.length > 0} colSpan={isLotView ? 10 : 8} emptyMessage={isLotView ? "No production lots are available for this period." : "No product sales are available for this period."}/> : isLotView ? rows.map((row) => <tr className={row.status === "loss_maker" ? "is-loss" : ""} key={row.lotId ?? row.lotLabel}><td><code>{row.lotLabel ?? "—"}</code><span>{row.product ?? "—"}</span></td><td>{row.receivedDate ?? "—"}<small>{row.sourceCountry ?? "—"}</small></td><td className="report-number">{NUMBER_FORMATTER.format(row.piecesBought ?? 0)}</td><td className="report-number">{NUMBER_FORMATTER.format(row.piecesSold ?? 0)}</td><td className="report-number">{NUMBER_FORMATTER.format(row.remaining ?? 0)}</td><td className="report-number">{money(row.unitCost)}</td><td className="report-number">{money(row.lotRevenue)}</td><td className="report-number">{money(row.lotProfit)}</td><td className="report-number">{percentage(row.sellThroughPct)}</td><td><span className={`lot-status ${lotStatusClass(row.status)}`}>{String(row.status ?? "active").replaceAll("_", " ")}</span></td></tr>) : rows.map((row) => <tr className={row.flags?.includes("loss") ? "is-loss" : ""} key={`${row.product_id}-${row.variant_id}`}><td><span>{row.product_name}</span><small>{row.sku ?? "—"}</small></td><td>{row.category ?? "—"}</td><td className="report-number">{NUMBER_FORMATTER.format(row.units)}</td><td className="report-number">{money(row.revenue)}</td><td className="report-number">{money(row.cogs)}</td><td className="report-number">{money(row.profit)}</td><td className="report-number">{percentage(row.marginPct)}</td><td>{row.flags?.length ? row.flags.map((flag) => <span className={`lot-status ${flag === "loss" ? "loss" : "low"}`} key={flag}>{flag.replaceAll("_", " ")}</span>) : <span className="lot-status active">On target</span>}</td></tr>)}
       </tbody></table></div>
-      {!isLotView && data?.meta?.total > data?.meta?.limit && <div className="report-pagination"><span>Showing page {page} of {Math.ceil(data.meta.total / data.meta.limit)}</span><div><button type="button" disabled={page <= 1 || loading} onClick={() => onPageChange(page - 1)}>Previous</button><button type="button" disabled={page * data.meta.limit >= data.meta.total || loading} onClick={() => onPageChange(page + 1)}>Next</button></div></div>}
+      {!isLotView && pageLimit > 0 && total > pageLimit && <div className="report-pagination"><span>Showing page {page} of {Math.ceil(total / pageLimit)}</span><div><button type="button" disabled={page <= 1 || loading} onClick={() => onPageChange(page - 1)}>Previous</button><button type="button" disabled={page * pageLimit >= total || loading} onClick={() => onPageChange(page + 1)}>Next</button></div></div>}
     </section>
   </>;
 }
@@ -259,7 +261,7 @@ export default function ReportsPage() {
   };
 
   const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
-  return <main className={`${dashboardStyles.dashboard} expense-content reference-expense-page reports-page`}>
+  return <main className="pa-content expense-content reference-expense-page reports-page">
     <div className="reference-heading reports-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Reports</div><h1>Financial Reports</h1><p>Review operating results, sales activity, and product profitability from recorded finance data.</p></div>
       <div className="reference-heading-actions"><div className="period-control" aria-label="Report period">{["Weekly", "Monthly", "Quarterly"].map((value) => <button type="button" aria-pressed={period === value} className={period === value ? "is-selected" : ""} onClick={() => { setPeriod(value); setPage(1); }} key={value}>{value === "Quarterly" ? `Q${currentQuarter}` : value}</button>)}</div><button type="button" className="expense-button export-button" onClick={exportAll} disabled={exporting}><Icon name="download" size={14}/> {exporting ? "Exporting…" : "Export All (CSV)"}</button></div>
     </div>

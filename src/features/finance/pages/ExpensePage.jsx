@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../../components/Icon";
-import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { listExpenses, listExpenseCategories } from "../../../api/finance";
 
 function localDate(value) {
@@ -78,7 +77,7 @@ export default function ExpensePage() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = "ha-expense-ledger.csv"; anchor.click(); URL.revokeObjectURL(url);
   };
 
-  return <div className={`${dashboardStyles.dashboard} expense-content reference-expense-page`}>
+  return <div className="pa-content expense-content reference-expense-page">
     <div className="reference-heading">
       <div className="reference-title-block">
         <div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Expense ledger <b>·</b> LKR</div>

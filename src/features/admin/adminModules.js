@@ -1,4 +1,4 @@
-export const adminModules = [
+﻿export const adminModules = [
   { path: "orders", label: "Orders", icon: "bag" },
   { path: "after-sales", label: "After-Sales", icon: "receiptLong", summary: "Handle customer returns, refunds, and cancellations." },
   {
@@ -35,9 +35,13 @@ export const adminModules = [
       { path: "expenses", label: "Expenses", icon: "receiptLong" },
       { path: "reports", label: "Reports", icon: "file" },
       { path: "product-costs", label: "Product Costs", icon: "inventory2" },
-      { path: "reconciliation", label: "COD Reconciliation", icon: "tune" },
     ],
   },
+  { path: "inquiries", label: "Customer Inquiries", icon: "receiptLong", summary: "Read and reply to customer contact inquiries." },
   { path: "staff-roles", label: "Staff & Roles", icon: "shield", summary: "Manage staff accounts and role assignments." },
+  { path: "analytics", label: "Analytics", icon: "barChart", summary: "View store KPIs, sales trends, and top products." },
   { path: "settings", label: "Settings", icon: "settings", summary: "Manage store-wide settings." },
+  { path: "audit-logs", label: "Audit Logs", icon: "file", summary: "Review administrative activity logs." },
 ];
+
+

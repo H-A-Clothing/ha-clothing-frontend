@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import Icon from "../../../components/Icon";
-import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { getProductProfitabilityReport } from "../../../api/finance";
 
 const PAGE_SIZE = 10;
@@ -101,7 +100,7 @@ export default function ProductCostsPage() {
   const quarter = Math.floor(new Date().getMonth() / 3) + 1;
   const onExport = () => exportCsv(filteredProducts, currency);
 
-  return <main className={`${dashboardStyles.dashboard} expense-content reference-expense-page product-costs-page`}>
+  return <main className="pa-content expense-content reference-expense-page product-costs-page">
     <div className="reference-heading product-costs-heading">
       <div className="reference-title-block">
         <div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Product costs</div>
@@ -119,7 +118,7 @@ export default function ProductCostsPage() {
     {error && <div className="expense-error" role="alert">{error}</div>}
 
     <section className="expense-kpis product-cost-kpis" aria-label="Product cost summary">
-      <article className="expense-kpi"><div className="kpi-label">Product revenue</div><strong>{money(summary?.totalRevenue, currency)}</strong><small><i>{period === "Quarterly" ? `Q${quarter}` : period}</i> Recorded sales</small></article>
+      <article className="expense-kpi"><div className="kpi-label">Product revenue</div><strong>{money(summary?.totalRevenue?.current, currency)}</strong><small><i>{period === "Quarterly" ? `Q${quarter}` : period}</i> Recorded sales</small></article>
       <article className="expense-kpi"><div className="kpi-label">Total COGS</div><strong>{money(summary?.totalCogs, currency)}</strong><small>Cost of goods sold</small></article>
       <article className="expense-kpi"><div className="kpi-label">Gross product profit</div><strong>{money(summary?.grossProfit, currency)}</strong><small>{marginPercent(summary?.averageMarginPct)} average margin</small></article>
       <article className="expense-kpi"><div className="kpi-label">Products with sales</div><strong>{report ? formatNumber(report.meta?.total) : "—"}</strong><small><i>{report ? formatNumber(report.missingCostCount) : "—"} missing</i> unit cost records</small></article>

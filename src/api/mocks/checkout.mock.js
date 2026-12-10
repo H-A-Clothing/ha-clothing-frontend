@@ -2,7 +2,7 @@
 // The response shape below is the contract the backend should return.
 import { PRODUCTS, toListItem } from "./catalogue.mock";
 
-const FREE_SHIPPING_THRESHOLD = 150;
+const FREE_SHIPPING_THRESHOLD = 15000;
 
 // Delivery methods match the delivery_method column in the orders table: standard, express, pickup.
 export const DELIVERY_OPTIONS = [
@@ -10,20 +10,20 @@ export const DELIVERY_OPTIONS = [
     id: "standard",
     label: "Standard courier",
     description: "3–5 working days, island-wide",
-    fee: 12,
+    fee: 450,
     freeFrom: FREE_SHIPPING_THRESHOLD,
   },
   {
     id: "express",
     label: "Express courier",
     description: "1–2 working days, tracked",
-    fee: 15,
+    fee: 750,
     freeFrom: null,
   },
   {
     id: "pickup",
     label: "Store pickup",
-    description: "Collect from our Colombo atelier",
+    description: "Collect from our Kurunegala store",
     fee: 0,
     freeFrom: null,
   },

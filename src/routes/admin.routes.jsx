@@ -1,4 +1,4 @@
-// Admin console and finance routes.
+﻿// Admin console and finance routes.
 import ExpensePage from "../features/finance/pages/ExpensePage";
 import ExpenseEditorPage from "../features/finance/pages/ExpenseEditorPage";
 import ExpenseDetailsPage from "../features/finance/pages/ExpenseDetailsPage";
@@ -6,17 +6,19 @@ import ExpenseCategoriesPage from "../features/finance/pages/ExpenseCategoriesPa
 import ProductCostsPage from "../features/finance/pages/ProductCostsPage";
 import ReportsPage from "../features/finance/pages/ReportsPage";
 import FinanceLayout from "../components/layout/FinanceLayout";
-import FinanceSection from "../features/finance/components/FinanceSection";
 import AuthScope from "../features/account/components/AuthScope";
 import AdminShell from "../features/admin/components/AdminShell";
 import AdminDashboard from "../features/admin/pages/AdminDashboard";
+import AfterSalesPage from "../features/admin/after-sales/AfterSalesPage";
 import AdminModulePage from "../features/admin/pages/AdminModulePage";
+import CustomerInquiriesPage from "../features/admin/pages/CustomerInquiriesPage";
 import AllOrders from "../features/admin/orders/AllOrders";
 import OrderDetails from "../features/admin/orders/OrderDetails";
 import { adminModules } from "../features/admin/adminModules";
 import ProtectedRoute from "./ProtectedRoute";
 import { Navigate, useParams } from "react-router-dom";
 import "../features/product-admin/product-admin.css";
+import "../features/finance/finance.css";
 import CategoriesPage from "../features/product-admin/pages/CategoriesPage";
 import ColorsPage from "../features/product-admin/pages/ColorsPage";
 import ProductsPage from "../features/product-admin/pages/ProductsPage";
@@ -25,6 +27,9 @@ import StaffRolesPage from "../features/admin/pages/StaffRolesPage";
 import AdminProfilePage from "../features/admin/pages/AdminProfilePage";
 import InventoryPage from "../features/inventory/pages/InventoryPage";
 import PromotionsPage from "../features/product-admin/pages/PromotionsPage";
+import SystemSettingsPage from "../features/admin/pages/SystemSettingsPage";
+import AuditLogPage from "../features/admin/pages/AuditLogPage";
+import AnalyticsDashboardPage from "../features/admin/pages/AnalyticsDashboardPage";
 
 function LegacyProductEditRedirect() {
   const { id } = useParams();
@@ -51,14 +56,29 @@ const productAdminPages = [
   },
 ];
 
-const M8_RBAC_PATHS = ["orders", "staff", "profile"];
+const M8_RBAC_PATHS = ["orders", "staff", "staff-roles", "profile"];
+const IMPLEMENTED_MODULE_PATHS = [
+  ...M8_RBAC_PATHS,
+  "after-sales",
+  "inventory",
+  "analytics",
+  "settings",
+  "audit-logs",
+  "inquiries",
+];
 
 const adminPages = [
   { index: true, element: <AdminDashboard /> },
   { path: "staff", element: <StaffRolesPage /> },
+  { path: "staff-roles", element: <StaffRolesPage /> },
   { path: "profile", element: <AdminProfilePage /> },
+  { path: "after-sales", element: <AfterSalesPage /> },
+  { path: "analytics", element: <AnalyticsDashboardPage /> },
+  { path: "settings", element: <SystemSettingsPage /> },
+  { path: "audit-logs", element: <AuditLogPage /> },
+  { path: "inquiries", element: <CustomerInquiriesPage /> },
   ...adminModules
-    .filter(({ path, children }) => path && !M8_RBAC_PATHS.includes(path) && !children)
+    .filter(({ path, children }) => path && !IMPLEMENTED_MODULE_PATHS.includes(path) && !children)
     .map(({ path, label, summary }) => ({
       path,
       element: <AdminModulePage label={label} summary={summary} />,
@@ -99,7 +119,6 @@ const financePages = [{
     { path: "expenses/:id", element: <ExpenseDetailsPage /> },
     { path: "product-costs", element: <ProductCostsPage /> },
     { path: "reports", element: <ReportsPage /> },
-    { path: "reconciliation", element: <FinanceSection title="COD Reconciliation" /> },
   ],
 }];
 
@@ -114,7 +133,7 @@ export const adminRoutes = [
     element: <AuthScope />,
     children: [
       {
-        element: <ProtectedRoute roles={["admin"]}><AdminShell /></ProtectedRoute>,
+        element: <ProtectedRoute roles={["admin", "inventory_manager"]}><AdminShell /></ProtectedRoute>,
         children: [...adminPages, ...orderPages, ...productAdminPages, ...inventoryPages, ...financePages],
       },
     ],

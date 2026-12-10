@@ -1,7 +1,14 @@
 import { SIZES } from "../../../utils/constants";
 import { formatPrice } from "../../../utils/formatters";
 
-const PRICE_CHIPS = [10000, 15000, 20000];
+const PRICE_STEP = 100;
+
+// Three round "Under LKR …" shortcuts spread across the real price range,
+// e.g. 1,690–5,620 gives Under 2,500 / 3,500 / 4,500.
+function priceChips(min, max) {
+  const chips = [0.25, 0.5, 0.75].map((share) => Math.round((min + (max - min) * share) / 500) * 500);
+  return [...new Set(chips)].filter((value) => value > min && value < max);
+}
 
 function FilterSection({ title, action, children }) {
   return (
@@ -26,8 +33,13 @@ export default function FilterSidebar({
   onOpenSizeGuide,
   showCategories = true,
 }) {
-  const priceMax = options?.priceRange?.max ?? 250;
-  const currentMax = filters.maxPrice ?? priceMax;
+  // Slider follows the cheapest and dearest product, rounded to LKR 100.
+  const priceMin = Math.floor((options?.priceRange?.min ?? 0) / PRICE_STEP) * PRICE_STEP;
+  const priceMax = Math.max(
+    Math.ceil((options?.priceRange?.max ?? 0) / PRICE_STEP) * PRICE_STEP,
+    priceMin + PRICE_STEP
+  );
+  const currentMax = Math.min(filters.maxPrice ?? priceMax, priceMax);
 
   return (
     <div className="filter-panel card">
@@ -110,9 +122,9 @@ export default function FilterSidebar({
         <input
           type="range"
           className="range"
-          min={5000}
+          min={priceMin}
           max={priceMax}
-          step={500}
+          step={PRICE_STEP}
           value={currentMax}
           onChange={(event) => {
             const value = Number(event.target.value);
@@ -120,7 +132,7 @@ export default function FilterSidebar({
           }}
         />
         <div className="chip-row">
-          {PRICE_CHIPS.map((value) => (
+          {priceChips(priceMin, priceMax).map((value) => (
             <button
               key={value}
               type="button"

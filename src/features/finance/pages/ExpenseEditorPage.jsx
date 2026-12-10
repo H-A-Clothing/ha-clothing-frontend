@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Icon from "../../../components/Icon";
-import dashboardStyles from "../../admin/pages/AdminDashboard.module.css";
 import { createExpense, getExpense, listExpenseCategories, updateExpense } from "../../../api/finance";
 import ExpenseForm, { emptyExpense, expenseFormValue } from "../components/ExpenseForm";
 
@@ -55,7 +54,7 @@ export default function ExpenseEditorPage({ editing = false }) {
 
   const title = editing ? "Edit expense" : "Add expense";
   const discardPath = editing ? `/admin/finance/expenses/${id}` : "/admin/finance/expenses";
-  return <section className={`${dashboardStyles.dashboard} expense-content reference-expense-page`}>
+  return <section className="pa-content expense-content reference-expense-page">
     <div className="reference-heading expense-subpage-heading"><div className="reference-title-block"><div className="reference-eyebrow"><span>H&amp;A · Finance</span><i/> Expense ledger</div><h1>{title}</h1><p>{editing ? "Update the recorded expense details." : "Enter the expense details for the finance ledger."}</p></div><Link to="/admin/finance/expenses" className="expense-button export-button"><Icon name="arrowLeft" size={14}/> Back to expenses</Link></div>
     {loading ? <div className="expense-empty">Loading expense details…</div> : <section className="expense-editor-card"><div className="expense-editor-heading"><div><h2>{editing ? "Expense details" : "Expense information"}</h2><p>Required fields are marked with an asterisk.</p></div></div>{error && !categories.length && <p className="expense-form-error" role="alert">{error}</p>}<ExpenseForm categories={categories} value={value} onChange={onChange} onSubmit={onSubmit} onDiscard={() => navigate(discardPath)} submitLabel={editing ? "Save changes" : "Save expense"} error={categories.length ? error : ""} saving={saving}/></section>}
   </section>;
