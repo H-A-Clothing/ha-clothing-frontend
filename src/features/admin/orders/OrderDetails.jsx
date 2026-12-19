@@ -1,8 +1,8 @@
 import { Link, useLocation, useParams } from "react-router-dom";
+import { getAdminOrder } from "../../../api/order-ops";
 import Icon from "../../../components/Icon";
 import { useFetch } from "../../../hooks/useFetch";
 import { formatDate, formatPrice } from "../../../utils/formatters";
-import { getOrder } from "./orderData";
 import OrderStatus from "./OrderStatus";
 import styles from "./orders.module.css";
 
@@ -13,7 +13,8 @@ export default function OrderDetails() {
 }
 
 function OrderDetailsContent({ id, search }) {
-  const { data: order, loading, error } = useFetch(() => getOrder(id), [id]);
+  const { data, loading, error } = useFetch(() => getAdminOrder(id), [id]);
+  const order = data?.order;
 
   return (
     <section className={styles.page}>
