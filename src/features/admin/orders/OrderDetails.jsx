@@ -1,7 +1,9 @@
 import { Link, useLocation, useParams } from "react-router-dom";
+import { ApiError } from "../../../api/client";
 import { getAdminOrder } from "../../../api/order-ops";
 import Icon from "../../../components/Icon";
 import { useFetch } from "../../../hooks/useFetch";
+import { USE_MOCKS } from "../../../utils/constants";
 import { formatDate, formatPrice } from "../../../utils/formatters";
 import OrderStatus from "./OrderStatus";
 import styles from "./orders.module.css";
@@ -15,6 +17,7 @@ export default function OrderDetails() {
 function OrderDetailsContent({ id, search }) {
   const { data, loading, error } = useFetch(() => getAdminOrder(id), [id]);
   const order = data?.order;
+  const notFound = error instanceof ApiError && error.status === 404;
 
   return (
     <section className={styles.page}>
@@ -22,15 +25,15 @@ function OrderDetailsContent({ id, search }) {
         <div>
           <h1>{order ? `Order ${order.number}` : "Order Details"}</h1>
           {order && <p className={styles.metadata}>{formatDate(order.placedAt)} <OrderStatus status={order.status} /></p>}
-          {import.meta.env.DEV && <p className={styles.sample}>Development sample order</p>}
+          {USE_MOCKS && <p className={styles.sample}>Development sample order</p>}
         </div>
         <Link className={styles.button} to={{ pathname: "..", search }}>
           <Icon name="arrowLeft" size={15} /> Back to Orders
         </Link>
       </header>
       {loading && <p className={styles.card} role="status">Loading order details…</p>}
-      {error && <p className={styles.card} role="alert">{error.message || "Could not load order details."}</p>}
-      {!loading && !error && !order && <p className={styles.card} role="status">Order not found. Return to All Orders to select an order.</p>}
+      {error && !notFound && <p className={styles.card} role="alert">{error.message || "Could not load order details."}</p>}
+      {notFound && <p className={styles.card} role="status">Order not found. Return to All Orders to select an order.</p>}
       {order && (
         <>
           <section className={styles.card}>
@@ -43,7 +46,7 @@ function OrderDetailsContent({ id, search }) {
                     <tr key={item.id}>
                       <th scope="row">{item.product}</th>
                       <td>{item.size || "—"}</td><td>{item.colour || "—"}</td>
-                      <td>{item.quantity}</td><td>{formatPrice(item.unitPrice)}</td><td>{formatPrice(item.total)}</td>
+                      <td>{item.quantity}</td><td>{formatPrice(Number(item.unitPrice))}</td><td>{formatPrice(Number(item.total))}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -64,10 +67,10 @@ function OrderDetailsContent({ id, search }) {
             <section className={styles.card}>
               <h2>Order totals</h2>
               <dl className={styles.totals}>
-                <div><dt>Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
-                <div><dt>Discount</dt><dd>{formatPrice(-order.discount)}</dd></div>
-                <div><dt>Delivery fee</dt><dd>{formatPrice(order.deliveryFee)}</dd></div>
-                <div><dt>Grand total</dt><dd>{formatPrice(order.total)}</dd></div>
+                <div><dt>Subtotal</dt><dd>{formatPrice(Number(order.subtotal))}</dd></div>
+                <div><dt>Discount</dt><dd>{formatPrice(-Number(order.discount))}</dd></div>
+                <div><dt>Delivery fee</dt><dd>{formatPrice(Number(order.deliveryFee))}</dd></div>
+                <div><dt>Grand total</dt><dd>{formatPrice(Number(order.total))}</dd></div>
               </dl>
             </section>
           </div>
