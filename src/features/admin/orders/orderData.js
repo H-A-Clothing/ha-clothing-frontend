@@ -12,7 +12,7 @@ export const orderPageSize = 5;
 
 async function readOrders() {
   if (import.meta.env.DEV) {
-    const { sampleOrders } = await import("./sampleOrders");
+    const { sampleOrders } = await import("../../../api/mocks/order-ops.mock");
     return sampleOrders;
   }
   throw new Error("Orders are unavailable until the staff Orders API is connected.");
